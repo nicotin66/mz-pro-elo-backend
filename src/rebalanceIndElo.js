@@ -141,7 +141,9 @@ async function main() {
         if (isAsym && myD <= 0 && oppD > 0) {
             d = -oppD * (isPrivate ? 1.0 : 0.80);
         }
-        if (!isPrivate) {
+        if (isPrivate) {
+            d *= (2 / 6);
+        } else {
             d *= 0.85;
         }
         if (d > 0) {
