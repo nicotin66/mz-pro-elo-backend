@@ -12,9 +12,9 @@ const ProEloEngine = {
         if (Math.abs(eloDiff) >= 300) return 1.0;
         const diff = Math.abs(goalDiff);
         if (diff <= 1) return 1.0;
-        if (diff === 2) return 1.20;
-        if (diff === 3) return 1.35;
-        return 1.50;
+        if (diff === 2) return 1.12;
+        if (diff === 3) return 1.22;
+        return 1.30;
     },
     getLeagueTierMultiplier(leagueName, isWorldLeague = false) {
         if (!leagueName) return 1.0;
@@ -100,26 +100,26 @@ function getKPro(mType, mTypeName, typeName, defaultLeagueMult = 0.80) {
     if (mType.includes('friendly')) return 6;
     if (mType.includes('private_cup')) return 6;
     if (mType.includes('cup_playoff') || mTypeName.includes('final') || mTypeName.includes('semi') || mTypeName.includes('quarter') || mTypeName.includes('playoff') || mTypeName.includes('1/')) {
-        if (mTypeName.includes('final') && !mTypeName.includes('semi') && !mTypeName.includes('quarter')) return 50;
-        if (mTypeName.includes('semi') || mTypeName.includes('quarter')) return 45;
-        return 40;
+        if (mTypeName.includes('final') && !mTypeName.includes('semi') && !mTypeName.includes('quarter')) return 38;
+        if (mTypeName.includes('semi') || mTypeName.includes('quarter')) return 34;
+        return 30;
     }
-    if (mType.includes('cup_group')) return 30;
+    if (mType.includes('cup_group')) return 25;
     if (mType.includes('league') || mType.includes('qualification')) {
         const isWorldMatch = mType.includes('world');
         const mult = typeName ? ProEloEngine.getLeagueTierMultiplier(typeName, isWorldMatch) : defaultLeagueMult;
-        if (mult >= 1.15) return 35;
-        if (mult >= 0.65) return 25;
-        return 15;
+        if (mult >= 1.15) return 30;
+        if (mult >= 0.65) return 22;
+        return 14;
     }
     return null; // ELO'ya dahil edilmez
 }
 
-// 1900+ puan üstü yumuşak tavan (Enflasyon Freni):
-// 1900'de 1.00x, 2000'de 0.71x, 2050'de 0.625x ile sezon içi puan şişmesini önler
+// 1850+ puan üstü yumuşak tavan (Enflasyon Freni):
+// 1850'de 1.00x, 1950'de 0.75x, 2000'de 0.67x ile sezon içi puan şişmesini önler
 function getHighEloSoftFactor(rating) {
-    if (rating <= 1900) return 1.0;
-    return 1.0 / (1.0 + ((rating - 1900) / 250.0));
+    if (rating <= 1850) return 1.0;
+    return 1.0 / (1.0 + ((rating - 1850) / 300.0));
 }
 
 // =====================================================================
@@ -166,8 +166,8 @@ function computeProElo(statsElo, matches, oppElos = {}) {
             let proDelta = kPro * gMult * (actual - expected);
             if (proDelta > 0) proDelta *= getHighEloSoftFactor(baseElo);
 
-            const isPlayoff = mType.includes('cup_playoff') || mType.includes('playoff') || mType.includes('private_cup_playoff');
-            if (isPlayoff && actual < 0.5 && proDelta < 0) proDelta = proDelta * 0.25;
+            const isOfficialPlayoff = !isPrivateComp && (mType.includes('cup_playoff') || mType.includes('playoff'));
+            if (isOfficialPlayoff && actual < 0.5 && proDelta < 0) proDelta = proDelta * 0.80;
 
             officialNetDiff += (proDelta - statsDelta);
         });
@@ -223,11 +223,11 @@ function computeIndependentMatchDelta(homeElo, awayElo, homeGoals, awayGoals, ra
     if (homeDelta > 0) homeDelta *= getHighEloSoftFactor(homeElo);
     if (awayDelta > 0) awayDelta *= getHighEloSoftFactor(awayElo);
 
-    // Eleme Koruması + Enflasyon Dengesi: Eleme maçında kaybedene 0 yerine 0.25x hafif ceza
-    const isPlayoff = mType.includes('cup_playoff') || mType.includes('playoff') || mType.includes('private_cup_playoff');
-    if (isPlayoff) {
-        if (actualHome < 0.5 && homeDelta < 0) homeDelta = homeDelta * 0.25;
-        if (actualHome > 0.5 && awayDelta < 0) awayDelta = awayDelta * 0.25;
+    // Resmi Eleme Koruması: Özel kupalarda koruma yok; resmi elemelerde kaybedene 0.80x (+20 kazan / -16 kaybet)
+    const isOfficialPlayoff = !isPrivateComp && (mType.includes('cup_playoff') || mType.includes('playoff'));
+    if (isOfficialPlayoff) {
+        if (actualHome < 0.5 && homeDelta < 0) homeDelta = homeDelta * 0.80;
+        if (actualHome > 0.5 && awayDelta < 0) awayDelta = awayDelta * 0.80;
     }
 
     return {

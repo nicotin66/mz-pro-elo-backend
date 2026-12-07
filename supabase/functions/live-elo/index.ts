@@ -21,9 +21,9 @@ function getGoalDiffMultiplier(goalDiff: number, eloDiff: number): number {
   if (Math.abs(eloDiff) >= 300) return 1.0;
   const diff = Math.abs(goalDiff);
   if (diff <= 1) return 1.0;
-  if (diff === 2) return 1.20;
-  if (diff === 3) return 1.35;
-  return 1.50;
+  if (diff === 2) return 1.12;
+  if (diff === 3) return 1.22;
+  return 1.30;
 }
 
 function getLeagueTierMultiplier(leagueName: string, isWorldLeague = false): number {
@@ -70,24 +70,24 @@ function getKPro(mType: string, mTypeName: string, typeName: string): number | n
   if (mType.includes('friendly')) return 6;
   if (mType.includes('private_cup')) return 6;
   if (mType.includes('cup_playoff') || mTypeName.includes('final') || mTypeName.includes('semi') || mTypeName.includes('quarter') || mTypeName.includes('playoff') || mTypeName.includes('1/')) {
-    if (mTypeName.includes('final') && !mTypeName.includes('semi') && !mTypeName.includes('quarter')) return 50;
-    if (mTypeName.includes('semi') || mTypeName.includes('quarter')) return 45;
-    return 40;
+    if (mTypeName.includes('final') && !mTypeName.includes('semi') && !mTypeName.includes('quarter')) return 38;
+    if (mTypeName.includes('semi') || mTypeName.includes('quarter')) return 34;
+    return 30;
   }
-  if (mType.includes('cup_group')) return 30;
+  if (mType.includes('cup_group')) return 25;
   if (mType.includes('league') || mType.includes('qualification')) {
     const isWorldMatch = mType.includes('world');
     const mult = typeName ? getLeagueTierMultiplier(typeName, isWorldMatch) : 0.80;
-    if (mult >= 1.15) return 35;
-    if (mult >= 0.65) return 25;
-    return 15;
+    if (mult >= 1.15) return 30;
+    if (mult >= 0.65) return 22;
+    return 14;
   }
   return null;
 }
 
 function getHighEloSoftFactor(rating: number): number {
-  if (rating <= 1900) return 1.0;
-  return 1.0 / (1.0 + ((rating - 1900) / 250.0));
+  if (rating <= 1850) return 1.0;
+  return 1.0 / (1.0 + ((rating - 1850) / 300.0));
 }
 
 interface ParsedMatch {
@@ -249,8 +249,8 @@ function computeHybrid(statsElo: EloSet, matches: ParsedMatch[], oppElos: Record
       const statsDelta = statsK * (actual - expected);
       let proDelta = kPro * gMult * (actual - expected);
       if (proDelta > 0) proDelta *= getHighEloSoftFactor(baseElo);
-      const isPlayoff = m.type.includes('cup_playoff') || m.type.includes('playoff') || m.type.includes('private_cup_playoff');
-      if (isPlayoff && actual < 0.5 && proDelta < 0) proDelta = proDelta * 0.25;
+      const isOfficialPlayoff = !isPriv && (m.type.includes('cup_playoff') || m.type.includes('playoff'));
+      if (isOfficialPlayoff && actual < 0.5 && proDelta < 0) proDelta = proDelta * 0.80;
       netDiff += (proDelta - statsDelta);
     }
     const diff = Math.round(netDiff * 10) / 10;
