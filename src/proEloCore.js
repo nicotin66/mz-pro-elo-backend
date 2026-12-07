@@ -96,9 +96,9 @@ function toScriptMatches(rawMatches, tid) {
 }
 
 function getKPro(mType, mTypeName, typeName, defaultLeagueMult = 0.80) {
-    // Özel kupa ve dostluk ligi katsayısı 6'ya çekildi (resmi lig/kupa maçlarını ezmemesi için)
-    if (mType.includes('friendly')) return 6;
-    if (mType.includes('private_cup')) return 6;
+    // Özel kupa ve dostluk ligi katsayısı 2'ye çekildi (sembolik katkı, tokenle puan kasmayı önlemek için)
+    if (mType.includes('friendly')) return 2;
+    if (mType.includes('private_cup')) return 2;
     if (mType.includes('cup_playoff') || mTypeName.includes('final') || mTypeName.includes('semi') || mTypeName.includes('quarter') || mTypeName.includes('playoff') || mTypeName.includes('1/')) {
         if (mTypeName.includes('final') && !mTypeName.includes('semi') && !mTypeName.includes('quarter')) return 38;
         if (mTypeName.includes('semi') || mTypeName.includes('quarter')) return 34;

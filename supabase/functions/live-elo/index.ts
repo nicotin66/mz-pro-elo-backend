@@ -67,8 +67,8 @@ function classifyCategory(rawType: string, typeName: string): 'senior' | 'u23' |
 }
 
 function getKPro(mType: string, mTypeName: string, typeName: string): number | null {
-  if (mType.includes('friendly')) return 6;
-  if (mType.includes('private_cup')) return 6;
+  if (mType.includes('friendly')) return 2;
+  if (mType.includes('private_cup')) return 2;
   if (mType.includes('cup_playoff') || mTypeName.includes('final') || mTypeName.includes('semi') || mTypeName.includes('quarter') || mTypeName.includes('playoff') || mTypeName.includes('1/')) {
     if (mTypeName.includes('final') && !mTypeName.includes('semi') && !mTypeName.includes('quarter')) return 38;
     if (mTypeName.includes('semi') || mTypeName.includes('quarter')) return 34;
