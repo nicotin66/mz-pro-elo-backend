@@ -543,7 +543,7 @@ async function main() {
 
     const durationSec = Math.round((Date.now() - started) / 1000);
     if (hasV2) {
-        await upsertMeta({
+        const metaPayload = {
             last_refresh_at: nowIso,
             last_refresh_stats: JSON.stringify({
                 scannedTeams: hybridResults.size,
@@ -552,7 +552,21 @@ async function main() {
                 indScoredMatches: indScoredCount,
                 durationSec
             })
-        });
+        };
+        try {
+            const catEntries = await Promise.all(['senior', 'u23', 'u21', 'u18'].map(async (cat) => {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/mz_ind_matches?select=mid&category=eq.${cat}&limit=1`, {
+                    headers: { ...headers, Prefer: 'count=exact' }
+                });
+                if (!res.ok) return [cat, null];
+                const total = (res.headers.get('content-range') || '').split('/')[1];
+                return [cat, total ? parseInt(total, 10) : 0];
+            }));
+            if (catEntries.every(([, v]) => typeof v === 'number' && !Number.isNaN(v))) {
+                metaPayload.ind_cat_counts = JSON.stringify(Object.fromEntries(catEntries));
+            }
+        } catch (_) {}
+        await upsertMeta(metaPayload);
 
         // 21+ gün resmi maç oynamayan / banlı takımlara günde 1 kez hafif düşüş (-0.25 ELO/gün)
         await applyInactivityDecay();

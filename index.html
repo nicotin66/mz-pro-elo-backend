@@ -180,6 +180,33 @@
             line-height: 1.4;
         }
 
+        .stat-cat-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 4px 6px;
+            margin-top: 7px;
+        }
+
+        .stat-cat-pill {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+            padding: 2px 6px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 10.5px;
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .stat-cat-pill strong {
+            color: #e2e8f0;
+            font-weight: 700;
+        }
+
         .controls {
             display: flex;
             justify-content: space-between;
@@ -632,6 +659,8 @@
             .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
             .stat-card { padding: 11px 12px; }
             .stat-value { font-size: 17px; }
+            .stat-cat-grid { gap: 3px 4px; margin-top: 5px; }
+            .stat-cat-pill { font-size: 9.5px; padding: 2px 4px; }
             .controls { padding: 10px; gap: 8px; }
             .search-wrap { width: 100%; }
             .search-box { flex: 1; min-width: 0; }
@@ -668,10 +697,10 @@
                 <div class="stat-value" id="stat-teams">...</div>
                 <div class="stat-desc" id="stat-teams-desc">100 ülke aktif kulüp havuzu (botlar hariç)</div>
             </div>
-            <div class="stat-card">
+            <div class="stat-card" title="18.11 çapasından sonra puana etki eden resmi maçlar">
                 <div class="stat-label">Puana Etki Eden Maç</div>
                 <div class="stat-value" id="stat-matches" style="color: #34d399;">...</div>
-                <div class="stat-desc">18.11 çapasından sonra puana etki eden resmi maçlar</div>
+                <div class="stat-desc" id="stat-matches-cats">18.11 çapasından sonra puana etki eden resmi maçlar</div>
             </div>
             <div class="stat-card">
                 <div class="stat-label" id="stat-top-label">Dünya #1 Senior (alex66)</div>
@@ -1559,6 +1588,38 @@
 
                 if (indMatches !== null) {
                     document.getElementById('stat-matches').textContent = totalScoredMatches.toLocaleString('tr-TR');
+                    const catsEl = document.getElementById('stat-matches-cats');
+                    if (catsEl) {
+                        let catCounts = null;
+                        if (meta.ind_cat_counts) {
+                            try {
+                                const parsed = JSON.parse(meta.ind_cat_counts);
+                                if (parsed && ['senior', 'u23', 'u21', 'u18'].every(k => typeof parsed[k] === 'number')) {
+                                    catCounts = parsed;
+                                }
+                            } catch (_) {}
+                        }
+                        if (!catCounts) {
+                            const [cSenior, cU23, cU21, cU18] = await Promise.all([
+                                fetchCount('mz_ind_matches?select=mid&category=eq.senior&limit=1'),
+                                fetchCount('mz_ind_matches?select=mid&category=eq.u23&limit=1'),
+                                fetchCount('mz_ind_matches?select=mid&category=eq.u21&limit=1'),
+                                fetchCount('mz_ind_matches?select=mid&category=eq.u18&limit=1')
+                            ]);
+                            if ([cSenior, cU23, cU21, cU18].every(v => v !== null)) {
+                                catCounts = { senior: cSenior, u23: cU23, u21: cU21, u18: cU18 };
+                            }
+                        }
+                        if (catCounts) {
+                            catsEl.className = 'stat-cat-grid';
+                            catsEl.innerHTML = [
+                                ['🏆 Senior', catCounts.senior],
+                                ['🥉 U23', catCounts.u23],
+                                ['🥈 U21', catCounts.u21],
+                                ['🥇 U18', catCounts.u18]
+                            ].map(([label, val]) => `<div class="stat-cat-pill"><span>${label}</span><strong>${Number(val).toLocaleString('tr-TR')}</strong></div>`).join('');
+                        }
+                    }
                 } else {
                     v2Ready = false;
                     document.getElementById('stat-matches').textContent = 'Kurulmadı';
