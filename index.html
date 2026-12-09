@@ -926,6 +926,9 @@
         // ---- ELO Gelişim Grafiği Modalı (Chart.js) ----
         let eloChartInstance = null;
         let chartModalState = { tid: null, name: '', country: '', age: 'senior' };
+        let chartRequestSeq = 0;
+        const chartDataCache = new Map();
+        const CHART_CACHE_TTL_MS = 5 * 60 * 1000;
 
         window.openEloChart = function(tid, teamName, country) {
             chartModalState = {
@@ -944,6 +947,10 @@
         };
 
         async function loadTeamChartData() {
+            const reqId = ++chartRequestSeq;
+            const { tid, age } = chartModalState;
+            const cacheKey = `${tid}_${age}`;
+
             const emptyMsg = document.getElementById('chartEmptyMsg');
             const canvas = document.getElementById('eloHistoryCanvas');
             emptyMsg.style.display = 'flex';
@@ -954,16 +961,47 @@
             document.getElementById('cs-matches').textContent = '…';
 
             try {
-                const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_team_elo_history`, {
-                    method: 'POST',
-                    headers: { ...HEADERS, 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ p_tid: chartModalState.tid, p_category: chartModalState.age })
-                });
-                const rows = res.ok ? await res.json() : [];
+                let rows = null;
+                const cached = chartDataCache.get(cacheKey);
+                if (cached && (Date.now() - cached.ts < CHART_CACHE_TTL_MS)) {
+                    rows = cached.rows;
+                } else {
+                    for (let attempt = 1; attempt <= 2; attempt++) {
+                        if (reqId !== chartRequestSeq) return;
+                        if (attempt === 2) {
+                            emptyMsg.textContent = '⏳ Veritabanı önbelleği ısınıyor, grafik tekrar yükleniyor...';
+                        }
+                        try {
+                            const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_team_elo_history`, {
+                                method: 'POST',
+                                headers: { ...HEADERS, 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ p_tid: tid, p_category: age })
+                            });
+                            if (!res.ok) {
+                                if (attempt < 2 && (res.status >= 500 || res.status === 408 || res.status === 429)) {
+                                    continue;
+                                }
+                                throw new Error(`HTTP ${res.status}`);
+                            }
+                            rows = await res.json();
+                            break;
+                        } catch (fetchErr) {
+                            if (attempt < 2) continue;
+                            throw fetchErr;
+                        }
+                    }
+                    if (reqId !== chartRequestSeq) return;
+                    if (Array.isArray(rows) && rows.length > 0) {
+                        chartDataCache.set(cacheKey, { rows, ts: Date.now() });
+                    }
+                }
+
+                if (reqId !== chartRequestSeq) return;
+
                 if (!Array.isArray(rows) || rows.length === 0) {
                     if (eloChartInstance) { eloChartInstance.destroy(); eloChartInstance = null; }
                     emptyMsg.style.display = 'flex';
-                    emptyMsg.textContent = `Bu takımın ${chartModalState.age.toUpperCase()} kategorisinde henüz ELO geçmişi bulunmuyor.`;
+                    emptyMsg.textContent = `Bu takımın ${age.toUpperCase()} kategorisinde henüz ELO geçmişi bulunmuyor.`;
                     document.getElementById('cs-start').textContent = '—';
                     document.getElementById('cs-curr').textContent = '—';
                     document.getElementById('cs-diff').textContent = '—';
@@ -1051,8 +1089,14 @@
                     }
                 });
             } catch (err) {
+                if (reqId !== chartRequestSeq) return;
+                if (eloChartInstance) { eloChartInstance.destroy(); eloChartInstance = null; }
+                document.getElementById('cs-start').textContent = '—';
+                document.getElementById('cs-curr').textContent = '—';
+                document.getElementById('cs-diff').textContent = '—';
+                document.getElementById('cs-matches').textContent = '—';
                 emptyMsg.style.display = 'flex';
-                emptyMsg.textContent = 'Grafik verisi alınırken hata oluştu.';
+                emptyMsg.innerHTML = `<div style="text-align:center;">Grafik verisi alınırken hata oluştu.<br><button onclick="loadTeamChartData()" style="margin-top:8px;padding:5px 12px;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#38bdf8;cursor:pointer;font-size:12px;font-weight:600;">↻ Tekrar Dene</button></div>`;
             }
         }
 

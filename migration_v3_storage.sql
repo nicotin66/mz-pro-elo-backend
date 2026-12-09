@@ -345,12 +345,12 @@ RETURNS TABLE(
 )
 LANGUAGE plpgsql
 SECURITY DEFINER
+SET statement_timeout = '15s'
+SET work_mem = '16MB'
 AS $$
 DECLARE
   v_snap NUMERIC;
   v_curr NUMERIC;
-  v_total_delta NUMERIC;
-  v_start_elo NUMERIC;
 BEGIN
   SELECT
     CASE p_category
@@ -373,16 +373,6 @@ BEGIN
     RETURN;
   END IF;
 
-  SELECT COALESCE(SUM(
-    CASE WHEN im.home_tid = p_tid THEN im.home_delta ELSE im.away_delta END
-  ), 0)::numeric
-  INTO v_total_delta
-  FROM public.mz_ind_matches im
-  WHERE im.category = p_category
-    AND (im.home_tid = p_tid OR im.away_tid = p_tid);
-
-  v_start_elo := COALESCE(v_snap, COALESCE(v_curr, 1500) - v_total_delta);
-
   RETURN QUERY
   WITH daily AS (
     SELECT
@@ -394,15 +384,19 @@ BEGIN
       AND (im.home_tid = p_tid OR im.away_tid = p_tid)
     GROUP BY SUBSTRING(im.played_at, 1, 10)
   ),
+  base AS (
+    SELECT COALESCE(v_snap, COALESCE(v_curr, 1500) - COALESCE((SELECT SUM(d_delta) FROM daily), 0)) AS start_elo
+  ),
   running AS (
     SELECT
       d.d_str,
-      ROUND((v_start_elo + SUM(d.d_delta) OVER (ORDER BY d.d_str ASC))::numeric, 1) AS cum_elo,
+      ROUND((b.start_elo + SUM(d.d_delta) OVER (ORDER BY d.d_str ASC))::numeric, 1) AS cum_elo,
       d.d_delta,
       d.d_cnt
     FROM daily d
+    CROSS JOIN base b
   )
-  SELECT '2026-11-18'::TEXT, ROUND(v_start_elo, 1), 0::NUMERIC, 0::INTEGER
+  SELECT '2026-11-18'::TEXT, ROUND(b.start_elo, 1), 0::NUMERIC, 0::INTEGER FROM base b
   UNION ALL
   SELECT r.d_str, r.cum_elo, r.d_delta, r.d_cnt
   FROM running r
