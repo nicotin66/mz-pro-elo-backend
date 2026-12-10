@@ -3,7 +3,7 @@ name: MZ Pro-ELO Crawler
 on:
   schedule:
     # Yedek tetikleyici (asıl saat başı tetikleme cron-job.org üzerinden workflow_dispatch ile yapılır)
-    - cron: '37 */2 * * *'
+    - cron: '37 */6 * * *'
   workflow_dispatch:
     inputs:
       mode:
@@ -19,11 +19,11 @@ on:
       top_limit:
         description: 'Her saat mutlaka yenilenecek en üst hibrit takım sayısı'
         required: false
-        default: '300'
+        default: '0'
       rotate_limit:
         description: 'Aktif takımlardan her saat sırayla yenilenecek takım sayısı'
         required: false
-        default: '3500'
+        default: '1500'
 
 concurrency:
   group: pro-elo-refresh
@@ -68,10 +68,10 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-          TOP_LIMIT: ${{ github.event.inputs.top_limit || '300' }}
-          IND_TOP_LIMIT: '200'
-          ROTATE_LIMIT: ${{ github.event.inputs.rotate_limit || '3500' }}
-          CONCURRENCY: '4'
-          REQUEST_DELAY_MS: '200'
+          TOP_LIMIT: ${{ github.event.inputs.top_limit || '0' }}
+          IND_TOP_LIMIT: '0'
+          ROTATE_LIMIT: ${{ github.event.inputs.rotate_limit || '1500' }}
+          CONCURRENCY: '3'
+          REQUEST_DELAY_MS: '350'
           MATCH_LIMIT: '250'
         run: node src/refresh.js

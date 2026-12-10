@@ -30,11 +30,11 @@ const {
 
 const SUPABASE_URL = (process.env.SUPABASE_URL || 'https://bggydqalllytcqwxsypj.supabase.co').replace(/\/+$/, '');
 const KEY = process.env.SUPABASE_SERVICE_KEY || process.env.SERVICE_KEY || '';
-const TOP_LIMIT = parseInt(process.env.TOP_LIMIT || '300', 10);
-const IND_TOP_LIMIT = parseInt(process.env.IND_TOP_LIMIT || '200', 10);
-const ROTATE_LIMIT = parseInt(process.env.ROTATE_LIMIT || '3500', 10);
-const CONCURRENCY = parseInt(process.env.CONCURRENCY || '4', 10);
-const REQUEST_DELAY_MS = parseInt(process.env.REQUEST_DELAY_MS || '200', 10);
+const TOP_LIMIT = parseInt(process.env.TOP_LIMIT || '0', 10);
+const IND_TOP_LIMIT = parseInt(process.env.IND_TOP_LIMIT || '0', 10);
+const ROTATE_LIMIT = parseInt(process.env.ROTATE_LIMIT || '1500', 10);
+const CONCURRENCY = parseInt(process.env.CONCURRENCY || '3', 10);
+const REQUEST_DELAY_MS = parseInt(process.env.REQUEST_DELAY_MS || '350', 10);
 const MATCH_LIMIT = parseInt(process.env.MATCH_LIMIT || '250', 10);
 const ONLY_TIDS = (process.env.ONLY_TIDS || '').split(',').map(s => parseInt(s, 10)).filter(Boolean);
 
@@ -136,9 +136,11 @@ async function pickQueue(hasIndColumns) {
     }
     const map = new Map();
 
-    // 1) En üst Hibrit takımlar (her saat mutlaka)
-    const topHybrid = await fetchPaged('mz_teams?select=tid,name,country&order=senior_elo.desc.nullslast', TOP_LIMIT);
-    topHybrid.forEach(t => map.set(Number(t.tid), t));
+    // 1) En üst Hibrit takımlar (isteğe bağlı)
+    if (TOP_LIMIT > 0) {
+        const topHybrid = await fetchPaged('mz_teams?select=tid,name,country&order=senior_elo.desc.nullslast', TOP_LIMIT);
+        topHybrid.forEach(t => map.set(Number(t.tid), t));
+    }
 
     // 2) En üst Bağımsız takımlar (her saat mutlaka)
     if (hasIndColumns && IND_TOP_LIMIT > 0) {
