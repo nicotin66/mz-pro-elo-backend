@@ -649,6 +649,17 @@
             border-radius: 10px;
             padding: 12px;
         }
+        .transfer-modal { max-width: 880px; max-height: 90vh; overflow-y: auto; }
+        .transfer-table-wrap { overflow-x: auto; margin-bottom: 14px; border: 1px solid rgba(51, 65, 85, 0.7); border-radius: 10px; background: rgba(15, 23, 42, 0.55); }
+        .transfer-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .transfer-table th { text-align: left; padding: 10px 12px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-muted); border-bottom: 1px solid var(--border); background: rgba(15, 23, 42, 0.8); }
+        .transfer-table td { padding: 10px 12px; border-bottom: 1px solid rgba(51, 65, 85, 0.45); vertical-align: middle; }
+        .transfer-table tr:last-child td { border-bottom: none; }
+        .pct-badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; margin-left: 6px; font-variant-numeric: tabular-nums; }
+        .pct-badge-gold { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+        .pct-badge-blue { background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
+        .pct-badge-muted { background: rgba(148, 163, 184, 0.14); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.25); }
+        .th-sub { font-size: 11px; color: var(--text-muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
         .country-row-clickable { cursor: pointer; }
         .country-row-clickable:hover td { background: rgba(56, 189, 248, 0.08) !important; }
 
@@ -728,6 +739,7 @@
                 <button class="sort-btn active-ind" id="sortIndBtn">👑 alex66 Sırala</button>
                 <button class="view-btn" id="countryRankBtn" title="Her ülkenin en iyi 100 kulübünün ortalama Pro-ELO sıralaması">🌍 Ülkeler (Top 100)</button>
                 <button class="view-btn" id="favoritesBtn" title="Yıldızladığınız favori takımlarınız">⭐ Favorilerim (<span id="favCountSpan">0</span>)</button>
+                <button class="view-btn" id="transferHoursBtn" title="Canlı maç verilerine göre yaş sınıfı bazlı en iyi transfer bitiş saatleri">🕒 Transfer Saatleri</button>
             </div>
             <div class="time-tabs">
                 <button class="time-btn active" data-days="0">🌐 Tüm Zamanlar</button>
@@ -813,6 +825,37 @@
             <div class="chart-canvas-wrap">
                 <canvas id="eloHistoryCanvas"></canvas>
                 <div id="chartEmptyMsg" style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;color:#94a3b8;font-size:13px;text-align:center;padding:20px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Yaş Sınıfına Göre En İyi Transfer Saatleri Modalı -->
+    <div id="transferHoursModal" class="chart-modal-overlay">
+        <div class="chart-modal transfer-modal">
+            <div class="chart-modal-head">
+                <div>
+                    <h2 style="font-size:17px;font-weight:800;color:#fff;">🕒 Yaş Sınıfına Göre En İyi Transfer Saatleri</h2>
+                    <div id="transferModalSub" style="font-size:12px;color:#94a3b8;margin-top:3px;">Gerçek maç yoğunluğuna göre dinamik olarak hesaplanır</div>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <button class="chart-modal-close" id="refreshTransferHoursBtn" title="Veriyi sunucudan tazele">↻ Yenile</button>
+                    <button class="chart-modal-close" id="closeTransferModalBtn">✕ Kapat</button>
+                </div>
+            </div>
+            <div id="transferSummaryWrap" class="transfer-table-wrap"></div>
+            <div class="tabs" id="transferChartTabs" style="margin-bottom:10px;">
+                <button class="tab-btn active" data-th-cat="total">🌐 Tümü</button>
+                <button class="tab-btn" data-th-cat="senior">🏆 Senior</button>
+                <button class="tab-btn" data-th-cat="u23">🥉 U23</button>
+                <button class="tab-btn" data-th-cat="u21">🥈 U21</button>
+                <button class="tab-btn" data-th-cat="u18">🥇 U18</button>
+            </div>
+            <div class="chart-canvas-wrap" style="height:260px;">
+                <canvas id="transferHoursCanvas"></canvas>
+                <div id="transferEmptyMsg" style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;color:#94a3b8;font-size:13px;text-align:center;padding:20px;"></div>
+            </div>
+            <div style="font-size:11.5px;color:#94a3b8;margin-top:10px;line-height:1.45;">
+                💡 <strong>İpucu:</strong> Transfer süresini (24/48/72 saat) dikkate alarak oyuncunun <strong>bitiş saatini</strong> 1. veya 2. tercih aralığına denk getirin.
             </div>
         </div>
     </div>
@@ -1099,6 +1142,276 @@
                 emptyMsg.innerHTML = `<div style="text-align:center;">Grafik verisi alınırken hata oluştu.<br><button onclick="loadTeamChartData()" style="margin-top:8px;padding:5px 12px;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#38bdf8;cursor:pointer;font-size:12px;font-weight:600;">↻ Tekrar Dene</button></div>`;
             }
         }
+
+        // ---- Yaş Sınıfına Göre En İyi Transfer Saatleri Modalı ----
+        let transferHoursChartInstance = null;
+        let transferHoursRows = null;
+        let transferHoursFetchedAt = 0;
+        let activeTransferCat = 'total';
+        const TRANSFER_CACHE_KEY = 'mz_transfer_hours_cache_v1';
+        const TRANSFER_CACHE_TTL_MS = 30 * 60 * 1000;
+
+        function getTrMzHourOffset() {
+            try {
+                const now = new Date();
+                const trH = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', hour: '2-digit', hour12: false }).format(now));
+                const mzH = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Stockholm', hour: '2-digit', hour12: false }).format(now));
+                if (Number.isFinite(trH) && Number.isFinite(mzH)) {
+                    return (trH - mzH + 24) % 24;
+                }
+            } catch (_) {}
+            return 2;
+        }
+
+        function pad2(n) { return String((n + 24) % 24).padStart(2, '0'); }
+
+        function computeCategoryRecommendation(rows, field, trOffset) {
+            const total = rows.reduce((s, r) => s + Number(r[field] || 0), 0);
+            const items = rows.map(r => {
+                const mzHour = Number(r.mz_hour);
+                const trHour = (mzHour + trOffset) % 24;
+                const count = Number(r[field] || 0);
+                const pct = total > 0 ? (count / total) * 100 : 0;
+                return { mzHour, trHour, count, pct };
+            });
+            const byTr = new Map(items.map(x => [x.trHour, x]));
+            const sorted = [...items].sort((a, b) => b.count - a.count);
+            const h1 = sorted[0] || { trHour: 0, count: 0, pct: 0 };
+
+            const nextItem = byTr.get((h1.trHour + 1) % 24);
+            const prevItem = byTr.get((h1.trHour + 23) % 24);
+            let adj = null;
+            let isNext = false;
+            if (nextItem && nextItem.count >= h1.count * 0.80) { adj = nextItem; isNext = true; }
+            if (prevItem && prevItem.count >= h1.count * 0.80 && (!adj || prevItem.count > adj.count)) { adj = prevItem; isNext = false; }
+
+            const usedHours = new Set([h1.trHour]);
+            let firstWin;
+            if (adj) {
+                usedHours.add(adj.trHour);
+                const startH = isNext ? h1.trHour : adj.trHour;
+                const endH = isNext ? adj.trHour : h1.trHour;
+                const combinedCount = h1.count + adj.count;
+                const combinedPct = total > 0 ? (combinedCount / total) * 100 : 0;
+                firstWin = {
+                    label: `${pad2(startH)}:15 – ${pad2(endH)}:45`,
+                    pct: combinedPct,
+                    count: combinedCount,
+                    sub: `${combinedCount.toLocaleString('tr-TR')} maç`
+                };
+            } else {
+                firstWin = {
+                    label: `${pad2(h1.trHour)}:15 – ${pad2(h1.trHour)}:45`,
+                    pct: h1.pct,
+                    count: h1.count,
+                    sub: `${h1.count.toLocaleString('tr-TR')} maç`
+                };
+            }
+
+            const h2 = sorted.find(x => !usedHours.has(x.trHour)) || h1;
+            const secondWin = {
+                label: `${pad2(h2.trHour)}:15 – ${pad2(h2.trHour)}:45`,
+                pct: h2.pct,
+                count: h2.count,
+                sub: `${h2.count.toLocaleString('tr-TR')} maç`
+            };
+
+            const dead = sorted[sorted.length - 1] || { trHour: 6, count: 0, pct: 0 };
+            const deadWin = {
+                label: `${pad2(dead.trHour)}:00 – ${pad2(dead.trHour)}:59`,
+                pct: dead.pct,
+                count: dead.count,
+                sub: `${dead.count.toLocaleString('tr-TR')} maç`
+            };
+
+            return { total, firstWin, secondWin, deadWin };
+        }
+
+        function renderTransferSummaryTable(rows, trOffset) {
+            const cats = [
+                { key: 'senior_matches', label: '🏆 Senior' },
+                { key: 'u23_matches', label: '🥉 U23' },
+                { key: 'u21_matches', label: '🥈 U21' },
+                { key: 'u18_matches', label: '🥇 U18' }
+            ];
+            let html = `<table class="transfer-table"><thead><tr>
+                <th>Kategori</th>
+                <th>🥇 1. Tercih (TR Saati)</th>
+                <th>🥈 2. Tercih (TR Saati)</th>
+                <th>🌙 En Ölü Saat</th>
+            </tr></thead><tbody>`;
+
+            for (const c of cats) {
+                const rec = computeCategoryRecommendation(rows, c.key, trOffset);
+                html += `<tr>
+                    <td><strong>${c.label}</strong><div class="th-sub">${rec.total.toLocaleString('tr-TR')} maç</div></td>
+                    <td><strong>${rec.firstWin.label}</strong><span class="pct-badge pct-badge-gold">%${rec.firstWin.pct.toFixed(1)}</span><div class="th-sub">${rec.firstWin.sub}</div></td>
+                    <td><strong>${rec.secondWin.label}</strong><span class="pct-badge pct-badge-blue">%${rec.secondWin.pct.toFixed(1)}</span><div class="th-sub">${rec.secondWin.sub}</div></td>
+                    <td><span>${rec.deadWin.label}</span><span class="pct-badge pct-badge-muted">%${rec.deadWin.pct.toFixed(2)}</span><div class="th-sub">${rec.deadWin.sub}</div></td>
+                </tr>`;
+            }
+            html += '</tbody></table>';
+            document.getElementById('transferSummaryWrap').innerHTML = html;
+        }
+
+        function renderTransferHoursChart(rows, catKey, trOffset) {
+            const fieldMap = { total: 'total_matches', senior: 'senior_matches', u23: 'u23_matches', u21: 'u21_matches', u18: 'u18_matches' };
+            const field = fieldMap[catKey] || 'total_matches';
+            const byTr = new Map();
+            let total = 0;
+            rows.forEach(r => {
+                const mzH = Number(r.mz_hour);
+                const trH = (mzH + trOffset) % 24;
+                const cnt = Number(r[field] || 0);
+                total += cnt;
+                byTr.set(trH, { trH, mzH, cnt });
+            });
+
+            const ordered = [];
+            for (let h = 0; h < 24; h++) {
+                ordered.push(byTr.get(h) || { trH: h, mzH: (h - trOffset + 24) % 24, cnt: 0 });
+            }
+            const sortedDesc = [...ordered].sort((a, b) => b.cnt - a.cnt);
+            const top2 = new Set(sortedDesc.slice(0, 2).map(x => x.trH));
+            const top5 = new Set(sortedDesc.slice(0, 5).map(x => x.trH));
+
+            const labels = ordered.map(x => `${pad2(x.trH)}:00`);
+            const values = ordered.map(x => x.cnt);
+            const colors = ordered.map(x => top2.has(x.trH) ? '#10b981' : (top5.has(x.trH) ? '#f59e0b' : 'rgba(56, 189, 248, 0.45)'));
+
+            if (transferHoursChartInstance) transferHoursChartInstance.destroy();
+            const ctx = document.getElementById('transferHoursCanvas').getContext('2d');
+            transferHoursChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Maç Sayısı',
+                        data: values,
+                        backgroundColor: colors,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0f172a',
+                            borderColor: '#334155',
+                            borderWidth: 1,
+                            callbacks: {
+                                title: (items) => {
+                                    const x = ordered[items[0].dataIndex];
+                                    return `TR: ${pad2(x.trH)}:00–${pad2(x.trH)}:59  |  MZ: ${pad2(x.mzH)}:00`;
+                                },
+                                label: (item) => {
+                                    const x = ordered[item.dataIndex];
+                                    const pct = total > 0 ? ((x.cnt / total) * 100).toFixed(1) : '0.0';
+                                    return `${x.cnt.toLocaleString('tr-TR')} maç (%${pct})`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
+                        y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51, 65, 85, 0.35)' } }
+                    }
+                }
+            });
+        }
+
+        async function fetchTransferHoursData(forceRefresh = false) {
+            const emptyMsg = document.getElementById('transferEmptyMsg');
+            const summaryWrap = document.getElementById('transferSummaryWrap');
+            if (!forceRefresh && transferHoursRows && (Date.now() - transferHoursFetchedAt < TRANSFER_CACHE_TTL_MS)) {
+                const trOffset = getTrMzHourOffset();
+                renderTransferSummaryTable(transferHoursRows, trOffset);
+                renderTransferHoursChart(transferHoursRows, activeTransferCat, trOffset);
+                return;
+            }
+            if (!forceRefresh) {
+                try {
+                    const rawCache = localStorage.getItem(TRANSFER_CACHE_KEY);
+                    if (rawCache) {
+                        const parsed = JSON.parse(rawCache);
+                        if (parsed && Array.isArray(parsed.rows) && (Date.now() - parsed.ts < TRANSFER_CACHE_TTL_MS)) {
+                            transferHoursRows = parsed.rows;
+                            transferHoursFetchedAt = parsed.ts;
+                            const trOffset = getTrMzHourOffset();
+                            const totalAll = transferHoursRows.reduce((s, r) => s + Number(r.total_matches || 0), 0);
+                            document.getElementById('transferModalSub').textContent = `${totalAll.toLocaleString('tr-TR')} maç üzerinden canlı hesaplandı • TR Saati (MZ +${trOffset}s)`;
+                            renderTransferSummaryTable(transferHoursRows, trOffset);
+                            renderTransferHoursChart(transferHoursRows, activeTransferCat, trOffset);
+                            return;
+                        }
+                    }
+                } catch (_) {}
+            }
+
+            emptyMsg.style.display = 'flex';
+            emptyMsg.textContent = '⏳ Saatlik maç yoğunluğu analiz ediliyor...';
+            if (!transferHoursRows) summaryWrap.innerHTML = '<div style="padding:18px;text-align:center;color:#94a3b8;font-size:13px;">⏳ Yükleniyor...</div>';
+
+            try {
+                let rows = null;
+                for (let attempt = 1; attempt <= 2; attempt++) {
+                    try {
+                        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_hourly_match_distribution`, {
+                            method: 'POST',
+                            headers: { ...HEADERS, 'Content-Type': 'application/json' },
+                            body: '{}'
+                        });
+                        if (!res.ok) {
+                            if (attempt < 2 && (res.status >= 500 || res.status === 408 || res.status === 429)) continue;
+                            throw new Error(`HTTP ${res.status}`);
+                        }
+                        rows = await res.json();
+                        break;
+                    } catch (e) {
+                        if (attempt < 2) continue;
+                        throw e;
+                    }
+                }
+                if (!Array.isArray(rows) || rows.length === 0) throw new Error('Boş veri');
+                transferHoursRows = rows;
+                transferHoursFetchedAt = Date.now();
+                try { localStorage.setItem(TRANSFER_CACHE_KEY, JSON.stringify({ rows, ts: transferHoursFetchedAt })); } catch (_) {}
+
+                emptyMsg.style.display = 'none';
+                const trOffset = getTrMzHourOffset();
+                const totalAll = rows.reduce((s, r) => s + Number(r.total_matches || 0), 0);
+                document.getElementById('transferModalSub').textContent = `${totalAll.toLocaleString('tr-TR')} maç üzerinden canlı hesaplandı • TR Saati (MZ +${trOffset}s)`;
+                renderTransferSummaryTable(rows, trOffset);
+                renderTransferHoursChart(rows, activeTransferCat, trOffset);
+            } catch (err) {
+                emptyMsg.style.display = 'flex';
+                emptyMsg.innerHTML = `<div style="text-align:center;">Saatlik dağılım alınamadı.<br><button onclick="fetchTransferHoursData(true)" style="margin-top:8px;padding:5px 12px;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#38bdf8;cursor:pointer;font-size:12px;font-weight:600;">↻ Tekrar Dene</button></div>`;
+            }
+        }
+
+        document.getElementById('transferHoursBtn').addEventListener('click', () => {
+            document.getElementById('transferHoursModal').classList.add('open');
+            fetchTransferHoursData(false);
+        });
+        document.getElementById('closeTransferModalBtn').addEventListener('click', () => {
+            document.getElementById('transferHoursModal').classList.remove('open');
+        });
+        document.getElementById('transferHoursModal').addEventListener('click', (e) => {
+            if (e.target.id === 'transferHoursModal') e.target.classList.remove('open');
+        });
+        document.getElementById('refreshTransferHoursBtn').addEventListener('click', () => {
+            fetchTransferHoursData(true);
+        });
+        document.querySelectorAll('#transferChartTabs .tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#transferChartTabs .tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                activeTransferCat = btn.dataset.thCat;
+                if (transferHoursRows) renderTransferHoursChart(transferHoursRows, activeTransferCat, getTrMzHourOffset());
+            });
+        });
 
         window.selectCountryFromRanking = function(cc) {
             selectedCountry = cc;

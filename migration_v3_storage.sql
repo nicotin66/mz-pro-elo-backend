@@ -406,6 +406,35 @@ $$;
 
 GRANT EXECUTE ON FUNCTION public.get_team_elo_history(INTEGER, TEXT) TO anon, authenticated, service_role;
 
+-- 2b) Saatlik Maç Yoğunluğu (Transfer Saatleri Dinamik Analizi)
+CREATE OR REPLACE FUNCTION public.get_hourly_match_distribution()
+RETURNS TABLE(
+  mz_hour INTEGER,
+  total_matches BIGINT,
+  senior_matches BIGINT,
+  u23_matches BIGINT,
+  u21_matches BIGINT,
+  u18_matches BIGINT
+)
+LANGUAGE sql
+SECURITY DEFINER
+SET statement_timeout = '15s'
+AS $$
+  SELECT
+    SUBSTRING(im.played_at, 12, 2)::INTEGER AS mz_hour,
+    COUNT(*)::BIGINT AS total_matches,
+    COUNT(*) FILTER (WHERE im.category = 'senior')::BIGINT AS senior_matches,
+    COUNT(*) FILTER (WHERE im.category = 'u23')::BIGINT AS u23_matches,
+    COUNT(*) FILTER (WHERE im.category = 'u21')::BIGINT AS u21_matches,
+    COUNT(*) FILTER (WHERE im.category = 'u18')::BIGINT AS u18_matches
+  FROM public.mz_ind_matches im
+  WHERE LENGTH(im.played_at) >= 13
+  GROUP BY 1
+  ORDER BY 1 ASC;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.get_hourly_match_distribution() TO anon, authenticated, service_role;
+
 -- 3) Ülkeler Güç Sıralaması (Her Ülkenin En İyi 100 Kulübünün Ortalama Pro-ELO'su)
 CREATE OR REPLACE FUNCTION public.get_country_power_rankings(
   p_category TEXT DEFAULT 'senior',
