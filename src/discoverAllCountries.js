@@ -114,15 +114,24 @@ const COUNTRIES = [
     { name: 'Irlanda Norte', cc: 'GB', topId: 90582, major: false }
 ];
 
-const LEAGUE_CONCURRENCY = parseInt(process.env.LEAGUE_CONCURRENCY || '18', 10);
+const LEAGUE_CONCURRENCY = parseInt(process.env.LEAGUE_CONCURRENCY || '4', 10);
 const STATS_CONCURRENCY = parseInt(process.env.STATS_CONCURRENCY || '10', 10);
+const REQUEST_DELAY_MS = parseInt(process.env.REQUEST_DELAY_MS || '200', 10);
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 async function fetchLeagueTeams(leagueId, retries = 2) {
     const url = `https://www.managerzone.com/xml/team_league.php?sport_id=1&league_id=${leagueId}`;
     for (let i = 0; i <= retries; i++) {
         try {
-            const res = await fetch(url);
+            const res = await fetch(url, {
+                headers: {
+                    'User-Agent': 'MZ-Pro-ELO-Tracker/2.0 (+https://nicotin66.github.io/mz-pro-elo-backend/)'
+                }
+            });
+            if (res.status === 429 || res.status === 502 || res.status === 503 || res.status === 504) {
+                await sleep(3000 * (i + 1));
+                continue;
+            }
             if (!res.ok) continue;
             const xml = await res.text();
             if (!xml.includes('<Team ')) return [];
@@ -188,6 +197,7 @@ async function main() {
         while (idx < tasks.length) {
             const task = tasks[idx++];
             const teams = await fetchLeagueTeams(task.leagueId);
+            if (REQUEST_DELAY_MS > 0) await sleep(REQUEST_DELAY_MS);
             for (const t of teams) {
                 if (!found.has(t.tid)) {
                     found.set(t.tid, { tid: t.tid, name: t.name, cc: task.cc, isHighTier: task.isHighTier });

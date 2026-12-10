@@ -30,10 +30,12 @@ const {
 
 const SUPABASE_URL = (process.env.SUPABASE_URL || 'https://bggydqalllytcqwxsypj.supabase.co').replace(/\/+$/, '');
 const KEY = process.env.SUPABASE_SERVICE_KEY || process.env.SERVICE_KEY || '';
-const TOP_LIMIT = parseInt(process.env.TOP_LIMIT || '400', 10);
+const TOP_LIMIT = parseInt(process.env.TOP_LIMIT || '300', 10);
 const IND_TOP_LIMIT = parseInt(process.env.IND_TOP_LIMIT || '200', 10);
-const ROTATE_LIMIT = parseInt(process.env.ROTATE_LIMIT || '9000', 10);
-const CONCURRENCY = parseInt(process.env.CONCURRENCY || '12', 10);
+const ROTATE_LIMIT = parseInt(process.env.ROTATE_LIMIT || '3500', 10);
+const CONCURRENCY = parseInt(process.env.CONCURRENCY || '4', 10);
+const REQUEST_DELAY_MS = parseInt(process.env.REQUEST_DELAY_MS || '200', 10);
+const MATCH_LIMIT = parseInt(process.env.MATCH_LIMIT || '250', 10);
 const ONLY_TIDS = (process.env.ONLY_TIDS || '').split(',').map(s => parseInt(s, 10)).filter(Boolean);
 
 const headers = { apikey: KEY, Authorization: `Bearer ${KEY}` };
@@ -53,8 +55,24 @@ async function fetchJson(url, opts = {}, retries = 2) {
 async function fetchText(url, retries = 2) {
     for (let i = 0; i <= retries; i++) {
         try {
-            const res = await fetch(url);
-            if (res.ok) return await res.text();
+            const res = await fetch(url, {
+                headers: {
+                    'User-Agent': 'MZ-Pro-ELO-Tracker/2.0 (+https://nicotin66.github.io/mz-pro-elo-backend/)'
+                }
+            });
+            if (res.ok) {
+                const text = await res.text();
+                if (text.trimStart().startsWith('<') && !text.includes('<ManagerZone_') && /<html|<!doctype/i.test(text.slice(0, 300))) {
+                    return null;
+                }
+                return text;
+            }
+            if (res.status === 429 || res.status === 502 || res.status === 503 || res.status === 504) {
+                const ra = parseInt(res.headers.get('retry-after') || '', 10);
+                const waitMs = Number.isFinite(ra) && ra > 0 ? Math.min(ra, 30) * 1000 : 3000 * (i + 1);
+                await sleep(waitMs);
+                continue;
+            }
         } catch (_) {}
         await sleep(700 * (i + 1));
     }
@@ -176,7 +194,7 @@ async function main() {
     const snapshotCutoff = (baseCutoff && indMinDate && indMinDate > baseCutoff) ? indMinDate : baseCutoff;
 
     const queue = await pickQueue(hasV2);
-    console.log(`[1/4] ${queue.length} AKTİF takım taranacak (top=${TOP_LIMIT}, indTop=${hasV2 ? IND_TOP_LIMIT : 0}, rotasyon=${ROTATE_LIMIT}, paralel=${CONCURRENCY}, çapa=${snapshotCutoff || 'YOK'})`);
+    console.log(`[1/4] ${queue.length} AKTİF takım taranacak (top=${TOP_LIMIT}, indTop=${hasV2 ? IND_TOP_LIMIT : 0}, rotasyon=${ROTATE_LIMIT}, paralel=${CONCURRENCY}, delay=${REQUEST_DELAY_MS}ms, limit=${MATCH_LIMIT}, çapa=${snapshotCutoff || 'YOK'})`);
 
     const hybridResults = new Map();    // tid -> Model 1 hesap sonuçları
     const discovered = new Map();       // tid -> { name, country }
@@ -187,7 +205,8 @@ async function main() {
         while (idx < queue.length) {
             const team = queue[idx++];
             const tid = Number(team.tid);
-            const xml = await fetchText(`https://www.managerzone.com/xml/team_matchlist.php?sport_id=1&team_id=${tid}&limit=1000`);
+            const xml = await fetchText(`https://www.managerzone.com/xml/team_matchlist.php?sport_id=1&team_id=${tid}&limit=${MATCH_LIMIT}`);
+            if (REQUEST_DELAY_MS > 0) await sleep(REQUEST_DELAY_MS);
             const nowIso = new Date().toISOString();
             if (xml === null) continue;
 
