@@ -37,6 +37,10 @@ const CONCURRENCY = parseInt(process.env.CONCURRENCY || '3', 10);
 const REQUEST_DELAY_MS = parseInt(process.env.REQUEST_DELAY_MS || '350', 10);
 const MATCH_LIMIT = parseInt(process.env.MATCH_LIMIT || '250', 10);
 const ONLY_TIDS = (process.env.ONLY_TIDS || '').split(',').map(s => parseInt(s, 10)).filter(Boolean);
+const OFF_PEAK_ONLY = process.env.OFF_PEAK_ONLY !== 'false';
+const FORCE_RUN = process.env.FORCE_RUN === 'true';
+// Ölü saatler: 02:00–10:59 TR = 23:00–07:59 UTC (tüm günlük maçların sadece %3,7'si)
+const OFF_PEAK_UTC_HOURS = new Set([23, 0, 1, 2, 3, 4, 5, 6, 7]);
 
 const headers = { apikey: KEY, Authorization: `Bearer ${KEY}` };
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -180,6 +184,13 @@ async function pickQueue(hasIndColumns) {
 async function main() {
     if (!KEY) throw new Error('SUPABASE_SERVICE_KEY tanımlı değil');
     const started = Date.now();
+
+    const nowUtcHour = new Date().getUTCHours();
+    if (OFF_PEAK_ONLY && !FORCE_RUN && ONLY_TIDS.length === 0 && !OFF_PEAK_UTC_HOURS.has(nowUtcHour)) {
+        const trHour = (nowUtcHour + 3) % 24;
+        console.log(`[OFF-PEAK] Yoğun saat (TR ~${String(trHour).padStart(2, '0')}:xx, UTC ${String(nowUtcHour).padStart(2, '0')}:xx) — MZ sunucusunu yormamak için bu tur atlandı. Tarama penceresi: 02:00–10:59 TR.`);
+        return;
+    }
 
     let meta = {};
     let hasV2 = false;
