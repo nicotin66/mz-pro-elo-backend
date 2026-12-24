@@ -1530,7 +1530,10 @@
         async function fetchTransferHoursData(forceRefresh = false) {
             const emptyMsg = document.getElementById('transferEmptyMsg');
             const summaryWrap = document.getElementById('transferSummaryWrap');
+            const canvas = document.getElementById('transferHoursCanvas');
             if (!forceRefresh && transferHoursRows && (Date.now() - transferHoursFetchedAt < TRANSFER_CACHE_TTL_MS)) {
+                emptyMsg.style.display = 'none';
+                if (canvas) canvas.style.visibility = 'visible';
                 const trOffset = getTrMzHourOffset();
                 renderTransferSummaryTable(transferHoursRows, trOffset);
                 renderTransferHoursChart(transferHoursRows, activeTransferCat, trOffset);
@@ -1547,6 +1550,8 @@
                             const trOffset = getTrMzHourOffset();
                             const totalAll = transferHoursRows.reduce((s, r) => s + Number(r.total_matches || 0), 0);
                             document.getElementById('transferModalSub').textContent = `${totalAll.toLocaleString('tr-TR')} maç üzerinden canlı hesaplandı • TR Saati (MZ +${trOffset}s)`;
+                            emptyMsg.style.display = 'none';
+                            if (canvas) canvas.style.visibility = 'visible';
                             renderTransferSummaryTable(transferHoursRows, trOffset);
                             renderTransferHoursChart(transferHoursRows, activeTransferCat, trOffset);
                             return;
@@ -1555,8 +1560,9 @@
                 } catch (_) {}
             }
 
+            if (canvas) canvas.style.visibility = 'hidden';
             emptyMsg.style.display = 'flex';
-            emptyMsg.textContent = '⏳ Saatlik maç yoğunluğu analiz ediliyor...';
+            emptyMsg.innerHTML = `<div class="chart-loader-box"><div class="chart-loader-spinner"></div><div>Saatlik maç yoğunluğu analiz ediliyor...</div></div>`;
             if (!transferHoursRows) summaryWrap.innerHTML = '<div style="padding:18px;text-align:center;color:#94a3b8;font-size:13px;">⏳ Yükleniyor...</div>';
 
             try {
@@ -1592,6 +1598,7 @@
                 renderTransferSummaryTable(rows, trOffset);
                 renderTransferHoursChart(rows, activeTransferCat, trOffset);
             } catch (err) {
+                if (!transferHoursRows) summaryWrap.innerHTML = '';
                 emptyMsg.style.display = 'flex';
                 emptyMsg.innerHTML = `<div style="text-align:center;">Saatlik dağılım alınamadı.<br><button onclick="fetchTransferHoursData(true)" style="margin-top:8px;padding:5px 12px;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#38bdf8;cursor:pointer;font-size:12px;font-weight:600;">↻ Tekrar Dene</button></div>`;
             }
