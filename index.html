@@ -643,6 +643,26 @@
         .chart-summary-box .val { font-size: 16px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
         .chart-canvas-wrap {
             position: relative;
+        }
+        @keyframes mzChartSpin { to { transform: rotate(360deg); } }
+        .chart-loader-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+        .chart-loader-spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid rgba(56, 189, 248, 0.2);
+            border-top-color: #38bdf8;
+            border-radius: 50%;
+            animation: mzChartSpin 0.8s linear infinite;
+        }
+            position: relative;
             height: 290px;
             background: rgba(15, 23, 42, 0.55);
             border: 1px solid rgba(51, 65, 85, 0.6);
@@ -683,7 +703,27 @@
             .page-btns { justify-content: center; }
             .chart-modal { padding: 14px; }
             .chart-summary-row { grid-template-columns: repeat(2, 1fr); }
-            .chart-canvas-wrap { height: 230px; }
+            .chart-canvas-wrap {
+            position: relative;
+        }
+        @keyframes mzChartSpin { to { transform: rotate(360deg); } }
+        .chart-loader-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+        .chart-loader-spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid rgba(56, 189, 248, 0.2);
+            border-top-color: #38bdf8;
+            border-radius: 50%;
+            animation: mzChartSpin 0.8s linear infinite;
+        } height: 230px; }
         }
     </style>
 </head>
@@ -996,12 +1036,6 @@
 
             const emptyMsg = document.getElementById('chartEmptyMsg');
             const canvas = document.getElementById('eloHistoryCanvas');
-            emptyMsg.style.display = 'flex';
-            emptyMsg.textContent = '⏳ 18.11.2026 çapasından bugüne ELO geçmişi yükleniyor...';
-            document.getElementById('cs-start').textContent = '…';
-            document.getElementById('cs-curr').textContent = '…';
-            document.getElementById('cs-diff').textContent = '…';
-            document.getElementById('cs-matches').textContent = '…';
 
             try {
                 let rows = null;
@@ -1009,10 +1043,19 @@
                 if (cached && (Date.now() - cached.ts < CHART_CACHE_TTL_MS)) {
                     rows = cached.rows;
                 } else {
+                    if (eloChartInstance) { eloChartInstance.destroy(); eloChartInstance = null; }
+                    canvas.style.visibility = 'hidden';
+                    emptyMsg.style.display = 'flex';
+                    emptyMsg.innerHTML = `<div class="chart-loader-box"><div class="chart-loader-spinner"></div><div><b>${age.toUpperCase()}</b> ELO geçmişi yükleniyor...</div></div>`;
+                    document.getElementById('cs-start').textContent = '…';
+                    document.getElementById('cs-curr').textContent = '…';
+                    document.getElementById('cs-diff').textContent = '…';
+                    document.getElementById('cs-matches').textContent = '…';
+
                     for (let attempt = 1; attempt <= 2; attempt++) {
                         if (reqId !== chartRequestSeq) return;
                         if (attempt === 2) {
-                            emptyMsg.textContent = '⏳ Veritabanı önbelleği ısınıyor, grafik tekrar yükleniyor...';
+                            emptyMsg.innerHTML = `<div class="chart-loader-box"><div class="chart-loader-spinner"></div><div>Veritabanı önbelleği ısınıyor, <b>${age.toUpperCase()}</b> grafiği tekrar yükleniyor...</div></div>`;
                         }
                         try {
                             const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_team_elo_history`, {
@@ -1053,6 +1096,7 @@
                 }
 
                 emptyMsg.style.display = 'none';
+                canvas.style.visibility = 'visible';
                 const startElo = Number(rows[0].elo);
                 const currElo = Number(rows[rows.length - 1].elo);
                 const netDiff = +(currElo - startElo).toFixed(1);
@@ -1380,6 +1424,7 @@
                 try { localStorage.setItem(TRANSFER_CACHE_KEY, JSON.stringify({ rows, ts: transferHoursFetchedAt })); } catch (_) {}
 
                 emptyMsg.style.display = 'none';
+                canvas.style.visibility = 'visible';
                 const trOffset = getTrMzHourOffset();
                 const totalAll = rows.reduce((s, r) => s + Number(r.total_matches || 0), 0);
                 document.getElementById('transferModalSub').textContent = `${totalAll.toLocaleString('tr-TR')} maç üzerinden canlı hesaplandı • TR Saati (MZ +${trOffset}s)`;
