@@ -3184,14 +3184,15 @@
                 listEl.innerHTML = `<div style="color:#94a3b8;font-size:12px;">⏳ Maçlar aranıyor...</div>`;
                 try {
                     const q = `or=(and(home_tid.eq.${a.tid},away_tid.eq.${b.tid}),and(home_tid.eq.${b.tid},away_tid.eq.${a.tid}))`;
-                    const res = await fetch(`${SUPABASE_URL}/rest/v1/mz_ind_matches?select=mid,played_at,category,home_tid,away_tid,home_delta,away_delta&${q}&order=played_at.desc&limit=30`, { headers: HEADERS });
+                    const res = await fetch(`${SUPABASE_URL}/rest/v1/mz_ind_matches?select=mid,played_at,category,home_tid,away_tid,home_delta,away_delta&${q}&limit=30`, { headers: HEADERS });
                     if (!res.ok) throw new Error(`HTTP ${res.status}`);
                     const mRows = await res.json();
                     if (!Array.isArray(mRows) || mRows.length === 0) {
-                        listEl.innerHTML = `<div style="color:#94a3b8;font-size:12px;">18.11.2026 tarihinden sonra aralarında kayıtlı maç bulunamadı.</div>`;
+                        listEl.innerHTML = `<div style="padding:12px 14px;border-radius:8px;background:rgba(30,41,59,0.7);border:1px solid rgba(51,65,85,0.8);color:#cbd5e1;font-size:12.5px;">ℹ️ <strong>18.11.2026</strong> tarihinden bugüne bu iki takım arasında kayıtlı resmi maç oynanmamıştır.</div>`;
                         return;
                     }
-                    listEl.innerHTML = `<table class="pro-modal-table"><thead><tr><th>Tarih</th><th>Kategori</th><th>Ev Sahibi</th><th style="text-align:center;">ELO Değişimi</th><th>Deplasman</th><th style="text-align:center;">Maç</th></tr></thead><tbody>` +
+                    mRows.sort((x, y) => String(y.played_at || '').localeCompare(String(x.played_at || '')));
+                    listEl.innerHTML = `<table class="pro-modal-table"><thead><tr><th>Tarih</th><th>Kategori</th><th>Ev Sahibi</th><th style="text-align:center;">Skor</th><th style="text-align:center;">ELO Değişimi</th><th>Deplasman</th><th style="text-align:center;">Maç</th></tr></thead><tbody>` +
                         mRows.map(m => {
                             const hName = Number(m.home_tid) === Number(a.tid) ? a.name : b.name;
                             const aName = Number(m.away_tid) === Number(a.tid) ? a.name : b.name;
@@ -3199,8 +3200,23 @@
                             const ad = Number(m.away_delta || 0);
                             const hdStr = (hd > 0 ? '+' : '') + hd.toFixed(1);
                             const adStr = (ad > 0 ? '+' : '') + ad.toFixed(1);
-                            return `<tr><td>${String(m.played_at || '').slice(0, 10)}</td><td>${(m.category || '').toUpperCase()}</td><td>${hName}</td><td style="text-align:center;font-weight:700;"><span style="color:${hd > 0 ? '#4ade80' : (hd < 0 ? '#f87171' : '#94a3b8')}">${hdStr}</span> / <span style="color:${ad > 0 ? '#4ade80' : (ad < 0 ? '#f87171' : '#94a3b8')}">${adStr}</span></td><td>${aName}</td><td style="text-align:center;"><a href="https://www.managerzone.com/?p=match&sub=result&mid=${m.mid}" target="_blank" style="color:#38bdf8;text-decoration:none;font-weight:700;">🔗</a></td></tr>`;
+                            return `<tr><td>${String(m.played_at || '').slice(0, 10)}</td><td>${(m.category || '').toUpperCase()}</td><td>${hName}</td><td class="h2h-score-cell" data-mid="${m.mid}" style="text-align:center;font-weight:800;color:#38bdf8;">…</td><td style="text-align:center;font-weight:700;"><span style="color:${hd > 0 ? '#4ade80' : (hd < 0 ? '#f87171' : '#94a3b8')}">${hdStr}</span> / <span style="color:${ad > 0 ? '#4ade80' : (ad < 0 ? '#f87171' : '#94a3b8')}">${adStr}</span></td><td>${aName}</td><td style="text-align:center;"><a href="https://www.managerzone.com/?p=match&sub=result&mid=${m.mid}" target="_blank" style="color:#38bdf8;text-decoration:none;font-weight:700;">🔗</a></td></tr>`;
                         }).join('') + `</tbody></table>`;
+
+                    const mids = mRows.map(m => m.mid).filter(Boolean).slice(0, 20);
+                    if (mids.length > 0) {
+                        fetch(`${SUPABASE_URL}/functions/v1/live-elo?action=scores&mids=${mids.join(',')}`, {
+                            headers: { 'apikey': ANON_KEY, 'Authorization': `Bearer ${ANON_KEY}` }
+                        }).then(r => r.ok ? r.json() : null).then(sData => {
+                            const scores = sData?.scores || {};
+                            listEl.querySelectorAll('.h2h-score-cell').forEach(cell => {
+                                const sc = scores[cell.dataset.mid];
+                                cell.textContent = sc ? `${sc.home} - ${sc.away}` : '—';
+                            });
+                        }).catch(() => {
+                            listEl.querySelectorAll('.h2h-score-cell').forEach(cell => { cell.textContent = '—'; });
+                        });
+                    }
                 } catch (err) {
                     listEl.innerHTML = `<div style="color:#f87171;font-size:12px;">Maçlar alınamadı: ${err.message}</div>`;
                 }

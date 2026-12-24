@@ -275,6 +275,46 @@ Deno.serve(async (req: Request) => {
     const action = (url.searchParams.get('action') || '').toLowerCase();
     const tidsParam = (url.searchParams.get('tids') || '').trim();
 
+    // ---- ANLIK MAÇ SKORU SORGULAMA (?action=scores&mids=123,456) - 0 DB YAZIMI ----
+    if (action === 'scores') {
+      const midsParam = (url.searchParams.get('mids') || '').trim();
+      const mids = midsParam
+        .split(',')
+        .map(s => parseInt(s.trim(), 10))
+        .filter(n => !isNaN(n) && n > 0)
+        .slice(0, 20);
+
+      if (mids.length === 0) {
+        return new Response(JSON.stringify({ scores: {} }), { headers: CORS_HEADERS });
+      }
+
+      const scores: Record<number, { home: number; away: number }> = {};
+      await Promise.all(mids.map(async (mid) => {
+        try {
+          const res = await fetch(`https://www.managerzone.com/xml/match_info.php?sport_id=1&match_id=${mid}`);
+          if (!res.ok) return;
+          const xml = await res.text();
+          const teamTags = [...xml.matchAll(/<Team\b([^>]*)>/gi)];
+          let homeGoals: number | null = null;
+          let awayGoals: number | null = null;
+          for (const tag of teamTags) {
+            const attrs = tag[1];
+            const fieldM = attrs.match(/\bfield=["'](home|away)["']/i);
+            const goalsM = attrs.match(/\bgoals=["'](\d+)["']/i);
+            if (fieldM && goalsM) {
+              if (fieldM[1].toLowerCase() === 'home') homeGoals = parseInt(goalsM[1], 10);
+              else awayGoals = parseInt(goalsM[1], 10);
+            }
+          }
+          if (homeGoals !== null && awayGoals !== null) {
+            scores[mid] = { home: homeGoals, away: awayGoals };
+          }
+        } catch (_) {}
+      }));
+
+      return new Response(JSON.stringify({ scores }), { headers: CORS_HEADERS });
+    }
+
     // ---- TOPLU LİG SEVİYESİ SORGULAMA (?action=leagues&tids=1247785,1004200) ----
     if (action === 'leagues' || (tidsParam && !url.searchParams.get('tid') && !url.searchParams.get('username'))) {
       const tids = tidsParam
