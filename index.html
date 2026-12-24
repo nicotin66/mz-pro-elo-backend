@@ -3375,22 +3375,28 @@
             try {
                 const cols = `tid,name,country,ind_${age}_elo,league_${age},wleague_${age}`;
                 const allRows = [];
+                const seenTids = new Set();
                 let offset = 0;
                 const batchSize = 4;
                 while (true) {
                     const offsets = Array.from({ length: batchSize }, (_, k) => offset + k * 1000);
                     const pages = await Promise.all(offsets.map(async off => {
-                        const r = await fetch(`${SUPABASE_URL}/rest/v1/mz_teams?select=${cols}&ind_${age}_elo=not.is.null`, {
+                        const r = await fetch(`${SUPABASE_URL}/rest/v1/mz_teams?select=${cols}&ind_${age}_elo=not.is.null&or=(league_${age}.not.is.null,wleague_${age}.not.is.null)&order=tid.asc`, {
                             headers: { ...HEADERS, 'Range': `${off}-${off + 999}` }
                         });
                         return r.ok ? r.json() : [];
                     }));
                     let done = false;
                     for (const p of pages) {
-                        allRows.push(...p);
+                        for (const row of p) {
+                            if (!seenTids.has(row.tid)) {
+                                seenTids.add(row.tid);
+                                allRows.push(row);
+                            }
+                        }
                         if (p.length < 1000) done = true;
                     }
-                    if (done || offset >= 20000) break;
+                    if (done || offset >= 60000) break;
                     offset += batchSize * 1000;
                 }
                 toughLeaguesState.cache[age] = { rows: allRows, ts: Date.now() };
