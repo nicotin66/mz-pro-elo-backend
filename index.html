@@ -251,7 +251,7 @@
         .ctrl-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
         .ctrl-lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; margin-right: 2px; }
         .ctrl-divider { width: 1px; height: 22px; background: rgba(148, 163, 184, 0.22); margin: 0 4px; }
-        #timeFilter.active-period { border-color: rgba(245, 158, 11, 0.65); color: #fbbf24; background: rgba(245, 158, 11, 0.14); }
+        #timeFilter.active-period, #divisionFilter.active-period { border-color: rgba(245, 158, 11, 0.65); color: #fbbf24; background: rgba(245, 158, 11, 0.14); }
 
         .tab-btn {
             background: transparent;
@@ -838,7 +838,16 @@
                     <select id="countryFilter" class="filter-select" title="Ülkeye göre filtrele">
                         <option value="">🌍 Tüm Ülkeler (100)</option>
                     </select>
-                    <button class="view-btn" id="superLeagueBtn" title="Sadece ülkelerin en üst ligindeki (Süper Lig) takımları göster">👑 Süper Lig</button>
+                    <select id="divisionFilter" class="filter-select" title="Lig seviyesine göre filtrele">
+                        <option value="">🏟️ Tüm Ligler</option>
+                        <option value="super">👑 Süper Lig</option>
+                        <option value="1">💎 Div 1</option>
+                        <option value="2">🌿 Div 2</option>
+                        <option value="3">🔮 Div 3</option>
+                        <option value="4">⚡ Div 4</option>
+                        <option value="5">⚙️ Div 5</option>
+                        <option value="6">🔩 Div 6+</option>
+                    </select>
                 </div>
                 <div class="search-wrap">
                     <div class="search-box">
@@ -1138,7 +1147,7 @@
         let sortMode = 'ind';
         let viewMode = 'teams'; // 'teams' | 'countries' | 'favorites'
         let selectedCountry = '';
-        let onlySuperLeague = false;
+        let selectedDivision = '';
         let timePeriodDays = 0; // 0 = Tüm Zamanlar, 7 = 1 Hafta, 15 = 15 Gün, 30 = 1 Ay, 60 = 2 Ay
         let timePeriodMode = null; // 'season' | null
         let currentPage = 1;
@@ -1676,7 +1685,11 @@
         function syncViewButtons() {
             document.getElementById('countryRankBtn')?.classList.toggle('active-country', viewMode === 'countries');
             document.getElementById('favoritesBtn')?.classList.toggle('active-fav', viewMode === 'favorites');
-            document.getElementById('superLeagueBtn')?.classList.toggle('active-super', onlySuperLeague);
+            const divSel = document.getElementById('divisionFilter');
+            if (divSel) {
+                divSel.value = selectedDivision;
+                divSel.classList.toggle('active-period', !!selectedDivision);
+            }
             if (viewMode === 'countries') {
                 document.getElementById('sortHybridBtn')?.classList.remove('active-hybrid');
                 document.getElementById('sortIndBtn')?.classList.remove('active-ind');
@@ -2469,8 +2482,14 @@
             if (selectedCountry && viewMode !== 'favorites') {
                 url += `&country=eq.${encodeURIComponent(selectedCountry)}`;
             }
-            if (onlySuperLeague && viewMode !== 'favorites') {
-                url += `&${natCol}=not.is.null&${natCol}=not.ilike.*div*`;
+            if (selectedDivision && viewMode !== 'favorites') {
+                if (selectedDivision === 'super') {
+                    url += `&${natCol}=not.is.null&${natCol}=not.ilike.*div*`;
+                } else if (selectedDivision === '6') {
+                    url += `&or=(${natCol}.ilike.div6.*,${natCol}.ilike.div7.*,${natCol}.ilike.div8.*,${natCol}.ilike.div9.*)`;
+                } else {
+                    url += `&${natCol}=ilike.div${selectedDivision}.*`;
+                }
             }
 
             if (trimmed) {
@@ -2503,7 +2522,7 @@
                     return;
                 }
 
-                if (currentPage === 1 && !trimmed && viewMode === 'teams' && !selectedCountry && !onlySuperLeague) {
+                if (currentPage === 1 && !trimmed && viewMode === 'teams' && !selectedCountry && !selectedDivision) {
                     const ageLabel = currentAge.toUpperCase();
                     const modeLabel = (v2Ready && sortMode === 'ind') ? 'alex66' : 'Statsxente';
                     document.getElementById('stat-top-label').textContent = `Dünya #1 ${ageLabel} (${modeLabel})`;
@@ -2678,8 +2697,8 @@
             loadRankings();
         });
 
-        document.getElementById('superLeagueBtn').addEventListener('click', () => {
-            onlySuperLeague = !onlySuperLeague;
+        document.getElementById('divisionFilter').addEventListener('change', (e) => {
+            selectedDivision = e.target.value;
             if (viewMode !== 'teams') viewMode = 'teams';
             timePeriodDays = 0;
             timePeriodMode = null;
