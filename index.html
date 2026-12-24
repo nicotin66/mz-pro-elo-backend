@@ -247,6 +247,11 @@
             border-color: rgba(245, 158, 11, 0.6);
             color: #fbbf24;
         }
+        .ctrl-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; width: 100%; }
+        .ctrl-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+        .ctrl-lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; margin-right: 2px; }
+        .ctrl-divider { width: 1px; height: 22px; background: rgba(148, 163, 184, 0.22); margin: 0 4px; }
+        #timeFilter.active-period { border-color: rgba(245, 158, 11, 0.65); color: #fbbf24; background: rgba(245, 158, 11, 0.14); }
 
         .tab-btn {
             background: transparent;
@@ -793,44 +798,58 @@
             </div>
         </div>
 
-        <div class="controls">
-            <div class="tabs">
-                <button class="tab-btn active" data-age="senior">🏆 Senior</button>
-                <button class="tab-btn" data-age="u23">🥉 U23</button>
-                <button class="tab-btn" data-age="u21">🥈 U21</button>
-                <button class="tab-btn" data-age="u18">🥇 U18</button>
-            </div>
-            <div class="sort-tabs">
-                <button class="sort-btn" id="sortHybridBtn">📊 Stats Sırala</button>
-                <button class="sort-btn active-ind" id="sortIndBtn">👑 alex66 Sırala</button>
-                <button class="view-btn" id="countryRankBtn" title="Her ülkenin en iyi 100 kulübünün ortalama Pro-ELO sıralaması">🌍 Ülkeler (Top 100)</button>
-                <button class="view-btn" id="favoritesBtn" title="Yıldızladığınız favori takımlarınız">⭐ Favorilerim (<span id="favCountSpan">0</span>)</button>
-                <button class="view-btn" id="transferHoursBtn" title="Canlı maç verilerine göre yaş sınıfı bazlı en iyi transfer bitiş saatleri">🕒 Transfer Saatleri</button>
-                <button class="view-btn" id="h2hBtn" title="İki takımı kafa kafaya kıyasla ve maç sonucunu tahmin et">⚔️ Kafa Kafaya</button>
-                <button class="view-btn" id="allAroundBtn" title="4 kategori (Senior+U23+U21+U18) toplam Pro-ELO kulüp sıralaması">🏅 4 Kategori Güç</button>
-                <button class="view-btn" id="toughLeaguesBtn" title="Evrensel Top 100 / Ülke Top 25 en zorlu ligler (tüm lig seviyeleri dahil)">🏟️ En Zorlu Ligler</button>
-            </div>
-            <div class="time-tabs">
-                <button class="time-btn active" data-days="0">🌐 Tüm Zamanlar</button>
-                <button class="time-btn" data-days="season" id="seasonFilterBtn" style="border-color: rgba(245, 158, 11, 0.4); color: #fef08a;">🏆 Bu Sezon (Sezon 100)</button>
-                <button class="time-btn" data-days="60">📅 Son 2 Ay</button>
-                <button class="time-btn" data-days="30">📆 Son 1 Ay</button>
-                <button class="time-btn" data-days="15">⚡ Son 15 Gün</button>
-                <button class="time-btn" data-days="7">🔥 Son 1 Hafta</button>
-                <select id="countryFilter" class="filter-select" title="Ülkeye göre filtrele">
-                    <option value="">🌍 Tüm Ülkeler (100)</option>
-                </select>
-                <button class="view-btn" id="superLeagueBtn" title="Sadece ülkelerin en üst ligindeki (Süper Lig) takımları göster">👑 Süper Lig</button>
-            </div>
-            <div class="search-wrap">
-                <div class="search-box">
-                    <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
-                    <input type="text" id="searchInput" placeholder="Takım adı, kullanıcı adı veya ID ara...">
+        <div class="controls" style="flex-direction:column;align-items:stretch;gap:10px;">
+            <div class="ctrl-row">
+                <div class="tabs">
+                    <button class="tab-btn active" data-age="senior">🏆 Senior</button>
+                    <button class="tab-btn" data-age="u23">🥉 U23</button>
+                    <button class="tab-btn" data-age="u21">🥈 U21</button>
+                    <button class="tab-btn" data-age="u18">🥇 U18</button>
                 </div>
-                <button class="live-btn" id="liveCalcBtn" title="Kutuya Takım ID yazıp anlık hesaplayın">⚡ Canlı Hesapla</button>
+                <div class="ctrl-group">
+                    <button class="sort-btn active-ind" id="sortIndBtn">👑 alex66 Sırala</button>
+                    <button class="sort-btn" id="sortHybridBtn">📊 Stats Sırala</button>
+                    <span class="ctrl-divider"></span>
+                    <button class="view-btn" id="favoritesBtn" title="Yıldızladığınız favori takımlarınız">⭐ Favorilerim (<span id="favCountSpan">0</span>)</button>
+                </div>
+            </div>
+            <div class="ctrl-row">
+                <div class="ctrl-group">
+                    <span class="ctrl-lbl">Sıralamalar:</span>
+                    <button class="view-btn" id="countryRankBtn" title="Her ülkenin en iyi 100 kulübünün ortalama Pro-ELO sıralaması">🌍 Ülkeler (Top 100)</button>
+                    <button class="view-btn" id="toughLeaguesBtn" title="Evrensel Top 100 / Ülke Top 25 en zorlu ligler (tüm lig seviyeleri dahil)">🏟️ En Zorlu Ligler</button>
+                    <button class="view-btn" id="allAroundBtn" title="4 kategori (Senior+U23+U21+U18) toplam Pro-ELO kulüp sıralaması">🏅 4 Kategori Güç</button>
+                    <span class="ctrl-divider"></span>
+                    <span class="ctrl-lbl">Araçlar:</span>
+                    <button class="view-btn" id="h2hBtn" title="İki takımı kafa kafaya kıyasla ve maç sonucunu tahmin et">⚔️ Kafa Kafaya</button>
+                    <button class="view-btn" id="transferHoursBtn" title="Canlı maç verilerine göre yaş sınıfı bazlı en iyi transfer bitiş saatleri">🕒 Transfer Saatleri</button>
+                </div>
+            </div>
+            <div class="ctrl-row">
+                <div class="ctrl-group">
+                    <select id="timeFilter" class="filter-select" title="Zaman aralığına göre form sıralaması">
+                        <option value="0">🌐 Tüm Zamanlar</option>
+                        <option value="season" id="seasonFilterBtn">🏆 Bu Sezon (Sezon 100)</option>
+                        <option value="60">📅 Son 2 Ay</option>
+                        <option value="30">📆 Son 1 Ay</option>
+                        <option value="15">⚡ Son 15 Gün</option>
+                        <option value="7">🔥 Son 1 Hafta</option>
+                    </select>
+                    <select id="countryFilter" class="filter-select" title="Ülkeye göre filtrele">
+                        <option value="">🌍 Tüm Ülkeler (100)</option>
+                    </select>
+                    <button class="view-btn" id="superLeagueBtn" title="Sadece ülkelerin en üst ligindeki (Süper Lig) takımları göster">👑 Süper Lig</button>
+                </div>
+                <div class="search-wrap">
+                    <div class="search-box">
+                        <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" id="searchInput" placeholder="Takım adı, kullanıcı adı veya ID ara...">
+                    </div>
+                    <button class="live-btn" id="liveCalcBtn" title="Kutuya Takım ID yazıp anlık hesaplayın">⚡ Canlı Hesapla</button>
+                </div>
             </div>
         </div>
 
@@ -2579,28 +2598,33 @@
             });
         });
 
-        document.querySelectorAll('.time-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                if (viewMode !== 'teams') viewMode = 'teams';
-                if (btn.dataset.days === 'season') {
-                    timePeriodMode = 'season';
-                    timePeriodDays = 0;
-                } else {
-                    timePeriodMode = null;
-                    timePeriodDays = parseInt(btn.dataset.days, 10);
-                }
-                if (timePeriodDays > 0 || timePeriodMode === 'season') {
-                    // Form sıralamasında standart sıralama butonlarını nötrle
-                    document.getElementById('sortHybridBtn').classList.remove('active-hybrid');
-                    document.getElementById('sortIndBtn').classList.remove('active-ind');
-                }
-                syncViewButtons();
-                updateHeadersAndLegend();
-                currentPage = 1;
-                loadRankings();
-            });
+        function resetTimeFilter() {
+            const tf = document.getElementById('timeFilter');
+            if (tf) {
+                tf.value = '0';
+                tf.classList.remove('active-period');
+            }
+        }
+
+        document.getElementById('timeFilter').addEventListener('change', (e) => {
+            const val = e.target.value;
+            if (viewMode !== 'teams') viewMode = 'teams';
+            if (val === 'season') {
+                timePeriodMode = 'season';
+                timePeriodDays = 0;
+            } else {
+                timePeriodMode = null;
+                timePeriodDays = parseInt(val, 10) || 0;
+            }
+            e.target.classList.toggle('active-period', timePeriodDays > 0 || timePeriodMode === 'season');
+            if (timePeriodDays > 0 || timePeriodMode === 'season') {
+                document.getElementById('sortHybridBtn').classList.remove('active-hybrid');
+                document.getElementById('sortIndBtn').classList.remove('active-ind');
+            }
+            syncViewButtons();
+            updateHeadersAndLegend();
+            currentPage = 1;
+            loadRankings();
         });
 
         document.getElementById('sortHybridBtn').addEventListener('click', () => {
@@ -2608,8 +2632,7 @@
             if (viewMode === 'countries') viewMode = 'teams';
             timePeriodDays = 0;
             timePeriodMode = null;
-            document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('active'));
-            document.querySelector('.time-btn[data-days="0"]').classList.add('active');
+            resetTimeFilter();
             syncViewButtons();
             currentPage = 1;
             loadRankings();
@@ -2620,8 +2643,7 @@
             if (viewMode === 'countries') viewMode = 'teams';
             timePeriodDays = 0;
             timePeriodMode = null;
-            document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('active'));
-            document.querySelector('.time-btn[data-days="0"]').classList.add('active');
+            resetTimeFilter();
             syncViewButtons();
             currentPage = 1;
             loadRankings();
@@ -2650,8 +2672,7 @@
             if (viewMode !== 'teams') viewMode = 'teams';
             timePeriodDays = 0;
             timePeriodMode = null;
-            document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('active'));
-            document.querySelector('.time-btn[data-days="0"]').classList.add('active');
+            resetTimeFilter();
             currentPage = 1;
             syncViewButtons();
             loadRankings();
@@ -2662,8 +2683,7 @@
             if (viewMode !== 'teams') viewMode = 'teams';
             timePeriodDays = 0;
             timePeriodMode = null;
-            document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('active'));
-            document.querySelector('.time-btn[data-days="0"]').classList.add('active');
+            resetTimeFilter();
             currentPage = 1;
             syncViewButtons();
             loadRankings();
