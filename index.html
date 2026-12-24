@@ -1678,7 +1678,7 @@
             entries.forEach(([cc, name]) => {
                 const opt = document.createElement('option');
                 opt.value = cc;
-                opt.textContent = `${getCountryFlag(cc)} ${name} (${cc})`;
+                opt.textContent = name;
                 sel.appendChild(opt);
             });
         }
