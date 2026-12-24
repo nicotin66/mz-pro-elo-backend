@@ -671,6 +671,34 @@
         .transfer-table-wrap { overflow-x: auto; margin-bottom: 14px; border: 1px solid rgba(51, 65, 85, 0.7); border-radius: 10px; background: rgba(15, 23, 42, 0.55); }
         .transfer-table { width: 100%; border-collapse: collapse; font-size: 13px; }
         .transfer-table th { text-align: left; padding: 10px 12px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-muted); border-bottom: 1px solid var(--border); background: rgba(15, 23, 42, 0.8); }
+        .pro-modal-wide { max-width: 980px; width: 96vw; max-height: 90vh; display: flex; flex-direction: column; }
+        .pro-modal-scroll { flex: 1; overflow-y: auto; border: 1px solid rgba(51, 65, 85, 0.7); border-radius: 10px; background: rgba(15, 23, 42, 0.55); }
+        .pro-modal-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        .pro-modal-table th { position: sticky; top: 0; z-index: 2; text-align: left; padding: 10px 10px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-muted); border-bottom: 1px solid var(--border); background: #0f172a; }
+        .pro-modal-table td { padding: 9px 10px; border-bottom: 1px solid rgba(51, 65, 85, 0.4); }
+        .pro-modal-table tbody tr:hover { background: rgba(30, 41, 59, 0.65); }
+        .h2h-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; margin-bottom: 14px; }
+        .h2h-input-wrap { position: relative; }
+        .h2h-input { width: 100%; box-sizing: border-box; background: var(--bg-base); border: 1px solid var(--border); padding: 10px 12px; border-radius: 8px; color: #fff; font-size: 13px; outline: none; }
+        .h2h-input:focus { border-color: #38bdf8; }
+        .h2h-suggest { display: none; position: absolute; left: 0; right: 0; top: 100%; margin-top: 4px; background: #0f172a; border: 1px solid #334155; border-radius: 8px; max-height: 220px; overflow-y: auto; z-index: 30; box-shadow: 0 12px 24px rgba(0,0,0,0.5); }
+        .h2h-suggest-item { padding: 8px 12px; cursor: pointer; font-size: 12.5px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(51,65,85,0.35); }
+        .h2h-suggest-item:hover { background: #1e293b; }
+        .h2h-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+        .h2h-card { background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(51, 65, 85, 0.75); border-radius: 10px; padding: 12px 14px; }
+        .h2h-prob-bar { display: flex; height: 28px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 800; margin: 10px 0; border: 1px solid rgba(255,255,255,0.08); }
+        .h2h-seg-a { background: linear-gradient(90deg, #059669, #10b981); color: #fff; display: flex; align-items: center; justify-content: center; transition: width 0.3s ease; }
+        .h2h-seg-d { background: #475569; color: #f8fafc; display: flex; align-items: center; justify-content: center; transition: width 0.3s ease; }
+        .h2h-seg-b { background: linear-gradient(90deg, #2563eb, #3b82f6); color: #fff; display: flex; align-items: center; justify-content: center; transition: width 0.3s ease; }
+        .league-row-clickable { cursor: pointer; }
+        .league-expand-row td { background: rgba(15, 23, 42, 0.92); padding: 10px 14px; }
+        .league-teams-list { display: flex; flex-wrap: wrap; gap: 6px; }
+        .league-team-chip { background: #1e293b; border: 1px solid #334155; border-radius: 6px; padding: 4px 8px; font-size: 11.5px; color: #e2e8f0; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+        .league-team-chip:hover { border-color: #38bdf8; color: #fff; }
+        @media (max-width: 768px) {
+            .h2h-grid { grid-template-columns: 1fr; }
+            .h2h-cards { grid-template-columns: 1fr; }
+        }
         .transfer-table td { padding: 10px 12px; border-bottom: 1px solid rgba(51, 65, 85, 0.45); vertical-align: middle; }
         .transfer-table tr:last-child td { border-bottom: none; }
         .pct-badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; margin-left: 6px; font-variant-numeric: tabular-nums; }
@@ -778,6 +806,9 @@
                 <button class="view-btn" id="countryRankBtn" title="Her ülkenin en iyi 100 kulübünün ortalama Pro-ELO sıralaması">🌍 Ülkeler (Top 100)</button>
                 <button class="view-btn" id="favoritesBtn" title="Yıldızladığınız favori takımlarınız">⭐ Favorilerim (<span id="favCountSpan">0</span>)</button>
                 <button class="view-btn" id="transferHoursBtn" title="Canlı maç verilerine göre yaş sınıfı bazlı en iyi transfer bitiş saatleri">🕒 Transfer Saatleri</button>
+                <button class="view-btn" id="h2hBtn" title="İki takımı kafa kafaya kıyasla ve maç sonucunu tahmin et">⚔️ Kafa Kafaya</button>
+                <button class="view-btn" id="allAroundBtn" title="4 kategori (Senior+U23+U21+U18) toplam Pro-ELO kulüp sıralaması">🏅 4 Kategori Güç</button>
+                <button class="view-btn" id="toughLeaguesBtn" title="Evrensel Top 100 / Ülke Top 25 en zorlu ligler (tüm lig seviyeleri dahil)">🏟️ En Zorlu Ligler</button>
             </div>
             <div class="time-tabs">
                 <button class="time-btn active" data-days="0">🌐 Tüm Zamanlar</button>
@@ -894,6 +925,138 @@
             </div>
             <div style="font-size:11.5px;color:#94a3b8;margin-top:10px;line-height:1.45;">
                 💡 <strong>İpucu:</strong> Transfer süresini (24/48/72 saat) dikkate alarak oyuncunun <strong>bitiş saatini</strong> 1. veya 2. tercih aralığına denk getirin.
+            </div>
+        </div>
+    </div>
+
+    <!-- ⚔️ Kafa Kafaya (H2H) & Maç Tahmin Simülatörü Modalı -->
+    <div id="h2hModal" class="chart-modal-overlay">
+        <div class="chart-modal pro-modal-wide">
+            <div class="chart-modal-head">
+                <div>
+                    <h2 style="font-size:17px;font-weight:800;color:#fff;">⚔️ Kafa Kafaya (H2H) &amp; Maç Tahmin Simülatörü</h2>
+                    <div style="font-size:12px;color:#94a3b8;margin-top:3px;">İki takımı seçin: Pro-ELO bazlı kazanma olasılığı, olası ±ELO değişimi ve 4 kategori kıyaslaması</div>
+                </div>
+                <button class="chart-modal-close" id="closeH2hModalBtn">✕ Kapat</button>
+            </div>
+            <div class="tabs" id="h2hCatTabs" style="margin-bottom:12px;">
+                <button class="tab-btn active" data-h2h-age="senior">🏆 Senior</button>
+                <button class="tab-btn" data-h2h-age="u23">🥉 U23</button>
+                <button class="tab-btn" data-h2h-age="u21">🥈 U21</button>
+                <button class="tab-btn" data-h2h-age="u18">🥇 U18</button>
+            </div>
+            <div class="h2h-grid">
+                <div class="h2h-input-wrap">
+                    <input type="text" id="h2hInputA" class="h2h-input" placeholder="1. Takım adı veya ID..." autocomplete="off">
+                    <div id="h2hSuggestA" class="h2h-suggest"></div>
+                </div>
+                <div style="display:flex;gap:6px;justify-content:center;">
+                    <button id="h2hSwapBtn" class="page-btn" title="Takımları yer değiştir" style="padding:8px 11px;">⇄</button>
+                    <button id="h2hCompareBtn" class="live-btn" style="padding:8px 14px;">⚡ Tahmin Et</button>
+                </div>
+                <div class="h2h-input-wrap">
+                    <input type="text" id="h2hInputB" class="h2h-input" placeholder="2. Takım adı veya ID..." autocomplete="off">
+                    <div id="h2hSuggestB" class="h2h-suggest"></div>
+                </div>
+            </div>
+            <div id="h2hResultArea" style="overflow-y:auto;flex:1;">
+                <div style="padding:36px;text-align:center;color:#94a3b8;font-size:13px;">Kıyaslamak için yukarıdan iki takım seçin veya ID yazıp <strong>⚡ Tahmin Et</strong> butonuna basın.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🏅 4 Kategori Genel Kulüp Gücü Modalı -->
+    <div id="allAroundModal" class="chart-modal-overlay">
+        <div class="chart-modal pro-modal-wide">
+            <div class="chart-modal-head">
+                <div>
+                    <h2 style="font-size:17px;font-weight:800;color:#fff;">🏅 4 Kategori Genel Kulüp Gücü (All-Around)</h2>
+                    <div id="allAroundSub" style="font-size:12px;color:#94a3b8;margin-top:3px;">Senior + U23 + U21 + U18 tüm kategorilerde güçlü en komple 100 kulüp</div>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <button class="chart-modal-close" id="refreshAllAroundBtn">↻ Yenile</button>
+                    <button class="chart-modal-close" id="closeAllAroundModalBtn">✕ Kapat</button>
+                </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
+                <select id="allAroundCountry" class="filter-select" style="min-width:170px;">
+                    <option value="">🌍 Tüm Ülkeler</option>
+                </select>
+                <input type="text" id="allAroundSearch" class="h2h-input" placeholder="Kulüp ara..." style="max-width:220px;padding:7px 10px;">
+                <select id="allAroundSort" class="filter-select">
+                    <option value="total">Toplam Pro-ELO</option>
+                    <option value="avg">Ortalama Pro-ELO</option>
+                </select>
+            </div>
+            <div class="pro-modal-scroll">
+                <table class="pro-modal-table">
+                    <thead>
+                        <tr>
+                            <th style="width:48px;">#</th>
+                            <th>Kulüp</th>
+                            <th style="text-align:right;">Senior</th>
+                            <th style="text-align:right;">U23</th>
+                            <th style="text-align:right;">U21</th>
+                            <th style="text-align:right;">U18</th>
+                            <th style="text-align:right;">Ort.</th>
+                            <th style="text-align:right;">Toplam</th>
+                        </tr>
+                    </thead>
+                    <tbody id="allAroundBody">
+                        <tr><td colspan="8" style="padding:30px;text-align:center;color:#94a3b8;">Yükleniyor...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🏟️ En Zorlu Ligler Modalı -->
+    <div id="toughLeaguesModal" class="chart-modal-overlay">
+        <div class="chart-modal pro-modal-wide">
+            <div class="chart-modal-head">
+                <div>
+                    <h2 style="font-size:17px;font-weight:800;color:#fff;">🏟️ En Zorlu Ligler (Tüm Lig Seviyeleri)</h2>
+                    <div id="toughLeaguesSub" style="font-size:12px;color:#94a3b8;margin-top:3px;">Evrenselde en zorlu 100 lig • Ülke seçiminde en zorlu 25 lig (tıkla ve takımları gör)</div>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <button class="chart-modal-close" id="refreshToughLeaguesBtn">↻ Yenile</button>
+                    <button class="chart-modal-close" id="closeToughLeaguesModalBtn">✕ Kapat</button>
+                </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;justify-content:space-between;">
+                <div class="tabs" id="toughLeaguesCatTabs">
+                    <button class="tab-btn active" data-tl-age="senior">🏆 Senior</button>
+                    <button class="tab-btn" data-tl-age="u23">🥉 U23</button>
+                    <button class="tab-btn" data-tl-age="u21">🥈 U21</button>
+                    <button class="tab-btn" data-tl-age="u18">🥇 U18</button>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                    <select id="toughLeaguesScope" class="filter-select">
+                        <option value="all">🌐 Tüm Ligler (Ulusal + Dünya)</option>
+                        <option value="national">🏠 Sadece Ulusal Ligler</option>
+                        <option value="world">🌍 Sadece Dünya Ligleri</option>
+                    </select>
+                    <select id="toughLeaguesCountry" class="filter-select" style="min-width:170px;">
+                        <option value="">🌍 Evrensel (Top 100 Lig)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="pro-modal-scroll">
+                <table class="pro-modal-table">
+                    <thead>
+                        <tr>
+                            <th style="width:48px;">#</th>
+                            <th>Lig / Ülke</th>
+                            <th style="text-align:center;width:90px;">Takım</th>
+                            <th style="text-align:right;width:110px;">Ort. Pro-ELO</th>
+                            <th style="text-align:right;width:95px;">En Yüksek</th>
+                            <th style="text-align:right;width:95px;">En Düşük</th>
+                        </tr>
+                    </thead>
+                    <tbody id="toughLeaguesBody">
+                        <tr><td colspan="6" style="padding:30px;text-align:center;color:#94a3b8;">Yükleniyor...</td></tr>
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
@@ -2762,6 +2925,489 @@
             }
         });
 
+        // =========================================================================
+        // 1) KAFA KAFAYA (H2H) & MAÇ TAHMİN SİMÜLATÖRÜ
+        // =========================================================================
+        let h2hState = { age: 'senior', teamA: null, teamB: null, dataA: null, dataB: null };
+
+        function setupH2hAutocomplete(inputId, suggestId, side) {
+            const input = document.getElementById(inputId);
+            const suggest = document.getElementById(suggestId);
+            let timer = null;
+
+            input.addEventListener('input', () => {
+                clearTimeout(timer);
+                const q = input.value.trim();
+                h2hState[side === 'A' ? 'teamA' : 'teamB'] = /^\d+$/.test(q) ? Number(q) : null;
+                if (q.length < 2) { suggest.style.display = 'none'; return; }
+                timer = setTimeout(async () => {
+                    try {
+                        const filter = /^\d+$/.test(q)
+                            ? `tid=eq.${Number(q)}`
+                            : `name=ilike.*${encodeURIComponent(q)}*`;
+                        const res = await fetch(`${SUPABASE_URL}/rest/v1/mz_teams?select=tid,name,country,ind_senior_elo&${filter}&order=ind_senior_elo.desc.nullslast&limit=8`, { headers: HEADERS });
+                        if (!res.ok) return;
+                        const rows = await res.json();
+                        if (!Array.isArray(rows) || rows.length === 0) {
+                            suggest.innerHTML = `<div style="padding:8px 12px;color:#64748b;font-size:12px;">Sonuç bulunamadı</div>`;
+                            suggest.style.display = 'block';
+                            return;
+                        }
+                        suggest.innerHTML = rows.map(r => `
+                            <div class="h2h-suggest-item" data-tid="${r.tid}" data-name="${(r.name || '').replace(/"/g, '&quot;')}">
+                                <span>${renderCountryBadge(r.country)} <strong>${r.name}</strong> <span style="color:#64748b;">(${r.tid})</span></span>
+                                <span style="color:#34d399;font-weight:700;">${r.ind_senior_elo ? Number(r.ind_senior_elo).toFixed(1) : '—'}</span>
+                            </div>
+                        `).join('');
+                        suggest.style.display = 'block';
+                        suggest.querySelectorAll('.h2h-suggest-item').forEach(item => {
+                            item.onclick = () => {
+                                const tid = Number(item.dataset.tid);
+                                const name = item.dataset.name;
+                                input.value = `${name} (${tid})`;
+                                h2hState[side === 'A' ? 'teamA' : 'teamB'] = tid;
+                                suggest.style.display = 'none';
+                                if (h2hState.teamA && h2hState.teamB) runH2hComparison();
+                            };
+                        });
+                    } catch (_) {}
+                }, 250);
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!input.contains(e.target) && !suggest.contains(e.target)) {
+                    suggest.style.display = 'none';
+                }
+            });
+        }
+
+        async function runH2hComparison() {
+            const area = document.getElementById('h2hResultArea');
+            const valA = document.getElementById('h2hInputA').value.trim();
+            const valB = document.getElementById('h2hInputB').value.trim();
+            if (!h2hState.teamA && /^\d+$/.test(valA)) h2hState.teamA = Number(valA);
+            if (!h2hState.teamB && /^\d+$/.test(valB)) h2hState.teamB = Number(valB);
+
+            if (!h2hState.teamA || !h2hState.teamB) {
+                area.innerHTML = `<div style="padding:24px;text-align:center;color:#fbbf24;">Lütfen her iki takım için de listeden seçim yapın veya geçerli bir Takım ID girin.</div>`;
+                return;
+            }
+            if (h2hState.teamA === h2hState.teamB) {
+                area.innerHTML = `<div style="padding:24px;text-align:center;color:#f87171;">Lütfen iki farklı takım seçin.</div>`;
+                return;
+            }
+
+            area.innerHTML = `<div style="padding:30px;text-align:center;color:#94a3b8;">⏳ Takım verileri çekiliyor ve olasılıklar hesaplanıyor...</div>`;
+            try {
+                const cols = 'tid,name,country,ind_senior_elo,ind_u23_elo,ind_u21_elo,ind_u18_elo,senior_elo,u23_elo,u21_elo,u18_elo,league_senior,wleague_senior,league_u23,wleague_u23,league_u21,wleague_u21,league_u18,wleague_u18';
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/mz_teams?tid=in.(${h2hState.teamA},${h2hState.teamB})&select=${cols}`, { headers: HEADERS });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const rows = await res.json();
+                const a = rows.find(r => Number(r.tid) === h2hState.teamA);
+                const b = rows.find(r => Number(r.tid) === h2hState.teamB);
+                if (!a || !b) {
+                    area.innerHTML = `<div style="padding:24px;text-align:center;color:#f87171;">Takımlardan biri veritabanında bulunamadı.</div>`;
+                    return;
+                }
+                h2hState.dataA = a;
+                h2hState.dataB = b;
+                renderH2hResult();
+            } catch (err) {
+                area.innerHTML = `<div style="padding:24px;text-align:center;color:#f87171;">Hata: ${err.message}</div>`;
+            }
+        }
+
+        function renderH2hResult() {
+            const area = document.getElementById('h2hResultArea');
+            const a = h2hState.dataA;
+            const b = h2hState.dataB;
+            if (!a || !b) return;
+            const age = h2hState.age;
+            const eloA = Number(a[`ind_${age}_elo`] || a[`${age}_elo`] || 1200);
+            const eloB = Number(b[`ind_${age}_elo`] || b[`${age}_elo`] || 1200);
+            const diff = eloA - eloB;
+            const expA = 1 / (1 + Math.pow(10, -diff / 400));
+            const pDraw = Math.max(0.06, 0.24 * Math.exp(-(diff * diff) / (2 * 260 * 260)));
+            const pWinA = Math.max(0.01, expA * (1 - pDraw));
+            const pWinB = Math.max(0.01, (1 - expA) * (1 - pDraw));
+            const sumP = pWinA + pDraw + pWinB;
+            const pctA = Math.round((pWinA / sumP) * 100);
+            const pctD = Math.round((pDraw / sumP) * 100);
+            const pctB = Math.max(1, 100 - pctA - pctD);
+
+            const K = 24;
+            const dWinA = +(K * (1 - expA)).toFixed(1);
+            const dDrawA = +(K * (0.5 - expA)).toFixed(1);
+            const dLossA = +(K * (0 - expA)).toFixed(1);
+
+            const cats = [
+                { key: 'senior', label: '🏆 Senior' },
+                { key: 'u23', label: '🥉 U23' },
+                { key: 'u21', label: '🥈 U21' },
+                { key: 'u18', label: '🥇 U18' }
+            ];
+
+            area.innerHTML = `
+                <div class="h2h-cards">
+                    <div class="h2h-card">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <div>${renderCountryBadge(a.country)} <strong style="color:#fff;font-size:14px;">${a.name}</strong> <span style="color:#64748b;font-size:11px;">(${a.tid})</span></div>
+                            <span style="color:#34d399;font-weight:800;font-size:16px;">${eloA.toFixed(1)}</span>
+                        </div>
+                        <div style="font-size:11.5px;color:#94a3b8;margin-top:4px;">Lig: ${a[`league_${age}`] || '-'} ${a[`wleague_${age}`] ? '• ' + a[`wleague_${age}`] : ''}</div>
+                    </div>
+                    <div class="h2h-card">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <div>${renderCountryBadge(b.country)} <strong style="color:#fff;font-size:14px;">${b.name}</strong> <span style="color:#64748b;font-size:11px;">(${b.tid})</span></div>
+                            <span style="color:#60a5fa;font-weight:800;font-size:16px;">${eloB.toFixed(1)}</span>
+                        </div>
+                        <div style="font-size:11.5px;color:#94a3b8;margin-top:4px;">Lig: ${b[`league_${age}`] || '-'} ${b[`wleague_${age}`] ? '• ' + b[`wleague_${age}`] : ''}</div>
+                    </div>
+                </div>
+                <div style="font-size:12px;color:#cbd5e1;font-weight:700;display:flex;justify-content:space-between;">
+                    <span>${a.name} Kazanır (%${pctA})</span>
+                    <span>Beraberlik (%${pctD})</span>
+                    <span>${b.name} Kazanır (%${pctB})</span>
+                </div>
+                <div class="h2h-prob-bar">
+                    <div class="h2h-seg-a" style="width:${pctA}%">${pctA >= 10 ? pctA + '%' : ''}</div>
+                    <div class="h2h-seg-d" style="width:${pctD}%">${pctD >= 8 ? pctD + '%' : ''}</div>
+                    <div class="h2h-seg-b" style="width:${pctB}%">${pctB >= 10 ? pctB + '%' : ''}</div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font-size:11.5px;color:#94a3b8;margin-bottom:12px;">
+                    <span>Tahmini ±ELO (K=24):</span>
+                    <span style="color:#4ade80;">${a.name} Galibiyet: +${dWinA} / -${dWinA}</span>
+                    <span>•</span>
+                    <span style="color:#cbd5e1;">Beraberlik: ${dDrawA >= 0 ? '+' : ''}${dDrawA} / ${-dDrawA >= 0 ? '+' : ''}${-dDrawA}</span>
+                    <span>•</span>
+                    <span style="color:#60a5fa;">${b.name} Galibiyet: ${dLossA} / +${Math.abs(dLossA)}</span>
+                </div>
+                <table class="pro-modal-table" style="margin-bottom:12px;">
+                    <thead><tr><th>Kategori</th><th style="text-align:right;">${a.name}</th><th style="text-align:center;">Fark</th><th style="text-align:right;">${b.name}</th></tr></thead>
+                    <tbody>
+                        ${cats.map(c => {
+                            const va = a[`ind_${c.key}_elo`] ? Number(a[`ind_${c.key}_elo`]) : null;
+                            const vb = b[`ind_${c.key}_elo`] ? Number(b[`ind_${c.key}_elo`]) : null;
+                            const df = (va !== null && vb !== null) ? (va - vb) : null;
+                            const dfStr = df === null ? '—' : ((df > 0 ? '+' : '') + df.toFixed(1));
+                            const dfCol = df === null ? '#64748b' : (df > 0 ? '#4ade80' : (df < 0 ? '#f87171' : '#94a3b8'));
+                            return `<tr>
+                                <td>${c.label}</td>
+                                <td style="text-align:right;font-weight:700;color:#e2e8f0;">${va !== null ? va.toFixed(1) : '—'}</td>
+                                <td style="text-align:center;font-weight:700;color:${dfCol};">${dfStr}</td>
+                                <td style="text-align:right;font-weight:700;color:#e2e8f0;">${vb !== null ? vb.toFixed(1) : '—'}</td>
+                            </tr>`;
+                        }).join('')}
+                    </tbody>
+                </table>
+                <div style="text-align:center;">
+                    <button id="h2hFetchMatchesBtn" class="view-btn">📜 18.11 Sonrası Aralarındaki Maçları Ara</button>
+                    <div id="h2hMatchesList" style="margin-top:10px;"></div>
+                </div>
+            `;
+
+            document.getElementById('h2hFetchMatchesBtn').onclick = async function () {
+                const listEl = document.getElementById('h2hMatchesList');
+                this.disabled = true;
+                listEl.innerHTML = `<div style="color:#94a3b8;font-size:12px;">⏳ Maçlar aranıyor...</div>`;
+                try {
+                    const q = `or=(and(home_tid.eq.${a.tid},away_tid.eq.${b.tid}),and(home_tid.eq.${b.tid},away_tid.eq.${a.tid}))`;
+                    const res = await fetch(`${SUPABASE_URL}/rest/v1/mz_ind_matches?select=played_at,category,home_tid,away_tid,home_goals,away_goals&${q}&order=played_at.desc&limit=30`, { headers: HEADERS });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const mRows = await res.json();
+                    if (!Array.isArray(mRows) || mRows.length === 0) {
+                        listEl.innerHTML = `<div style="color:#94a3b8;font-size:12px;">18.11.2026 tarihinden sonra aralarında kayıtlı maç bulunamadı.</div>`;
+                        return;
+                    }
+                    listEl.innerHTML = `<table class="pro-modal-table"><thead><tr><th>Tarih</th><th>Kategori</th><th>Ev Sahibi</th><th style="text-align:center;">Skor</th><th>Deplasman</th></tr></thead><tbody>` +
+                        mRows.map(m => {
+                            const hName = Number(m.home_tid) === Number(a.tid) ? a.name : b.name;
+                            const aName = Number(m.away_tid) === Number(a.tid) ? a.name : b.name;
+                            return `<tr><td>${String(m.played_at || '').slice(0, 10)}</td><td>${(m.category || '').toUpperCase()}</td><td>${hName}</td><td style="text-align:center;font-weight:800;color:#38bdf8;">${m.home_goals} - ${m.away_goals}</td><td>${aName}</td></tr>`;
+                        }).join('') + `</tbody></table>`;
+                } catch (err) {
+                    listEl.innerHTML = `<div style="color:#f87171;font-size:12px;">Maçlar alınamadı: ${err.message}</div>`;
+                }
+            };
+        }
+
+        setupH2hAutocomplete('h2hInputA', 'h2hSuggestA', 'A');
+        setupH2hAutocomplete('h2hInputB', 'h2hSuggestB', 'B');
+
+        document.getElementById('h2hBtn').addEventListener('click', () => {
+            document.getElementById('h2hModal').classList.add('open');
+        });
+        document.getElementById('closeH2hModalBtn').addEventListener('click', () => {
+            document.getElementById('h2hModal').classList.remove('open');
+        });
+        document.getElementById('h2hModal').addEventListener('click', (e) => {
+            if (e.target.id === 'h2hModal') document.getElementById('h2hModal').classList.remove('open');
+        });
+        document.getElementById('h2hCompareBtn').addEventListener('click', runH2hComparison);
+        document.getElementById('h2hSwapBtn').addEventListener('click', () => {
+            const inA = document.getElementById('h2hInputA');
+            const inB = document.getElementById('h2hInputB');
+            const tmpVal = inA.value; inA.value = inB.value; inB.value = tmpVal;
+            const tmpTid = h2hState.teamA; h2hState.teamA = h2hState.teamB; h2hState.teamB = tmpTid;
+            const tmpData = h2hState.dataA; h2hState.dataA = h2hState.dataB; h2hState.dataB = tmpData;
+            if (h2hState.dataA && h2hState.dataB) renderH2hResult();
+        });
+        document.querySelectorAll('#h2hCatTabs .tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#h2hCatTabs .tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                h2hState.age = btn.dataset.h2hAge;
+                if (h2hState.dataA && h2hState.dataB) renderH2hResult();
+            });
+        });
+
+        // =========================================================================
+        // 2) 4 KATEGORİ GENEL KULÜP GÜCÜ (ALL-AROUND)
+        // =========================================================================
+        let allAroundCache = { rows: null, ts: 0 };
+
+        function populateModalCountrySelects() {
+            const entries = Object.entries(COUNTRY_NAMES).sort((a, b) => a[1].localeCompare(b[1], 'tr'));
+            const aaSel = document.getElementById('allAroundCountry');
+            const tlSel = document.getElementById('toughLeaguesCountry');
+            entries.forEach(([code, name]) => {
+                if (aaSel) {
+                    const o = document.createElement('option');
+                    o.value = code; o.textContent = name;
+                    aaSel.appendChild(o);
+                }
+                if (tlSel) {
+                    const o = document.createElement('option');
+                    o.value = code; o.textContent = name;
+                    tlSel.appendChild(o);
+                }
+            });
+        }
+
+        async function loadAllAroundRankings(force = false) {
+            const tbody = document.getElementById('allAroundBody');
+            if (!force && allAroundCache.rows && (Date.now() - allAroundCache.ts < 5 * 60 * 1000)) {
+                renderAllAroundTable();
+                return;
+            }
+            tbody.innerHTML = `<tr><td colspan="8" style="padding:30px;text-align:center;color:#94a3b8;">⏳ 4 kategori verileri yükleniyor...</td></tr>`;
+            try {
+                const cols = 'tid,name,country,ind_senior_elo,ind_u23_elo,ind_u21_elo,ind_u18_elo';
+                const filter = 'ind_senior_elo=not.is.null&ind_u23_elo=not.is.null&ind_u21_elo=not.is.null&ind_u18_elo=not.is.null';
+                const pages = await Promise.all([0, 1000, 2000, 3000].map(async offset => {
+                    const r = await fetch(`${SUPABASE_URL}/rest/v1/mz_teams?select=${cols}&${filter}&order=ind_senior_elo.desc`, {
+                        headers: { ...HEADERS, 'Range': `${offset}-${offset + 999}` }
+                    });
+                    return r.ok ? r.json() : [];
+                }));
+                const combined = pages.flat().map(t => {
+                    const s = Number(t.ind_senior_elo || 0);
+                    const u23 = Number(t.ind_u23_elo || 0);
+                    const u21 = Number(t.ind_u21_elo || 0);
+                    const u18 = Number(t.ind_u18_elo || 0);
+                    const total = s + u23 + u21 + u18;
+                    return { ...t, s, u23, u21, u18, total, avg: total / 4 };
+                });
+                allAroundCache = { rows: combined, ts: Date.now() };
+                renderAllAroundTable();
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="8" style="padding:30px;text-align:center;color:#f87171;">Hata: ${err.message}</td></tr>`;
+            }
+        }
+
+        function renderAllAroundTable() {
+            const tbody = document.getElementById('allAroundBody');
+            if (!allAroundCache.rows) return;
+            const country = document.getElementById('allAroundCountry').value;
+            const q = document.getElementById('allAroundSearch').value.trim().toLowerCase();
+            const sortBy = document.getElementById('allAroundSort').value;
+
+            let list = allAroundCache.rows;
+            if (country) list = list.filter(r => r.country === country);
+            if (q) list = list.filter(r => (r.name || '').toLowerCase().includes(q) || String(r.tid).includes(q));
+            list = [...list].sort((a, b) => sortBy === 'avg' ? (b.avg - a.avg) : (b.total - a.total)).slice(0, 100);
+
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" style="padding:30px;text-align:center;color:#94a3b8;">Kriterlere uygun kulüp bulunamadı.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = list.map((r, i) => `
+                <tr>
+                    <td style="font-weight:800;color:#94a3b8;">${i + 1}</td>
+                    <td>${renderCountryBadge(r.country)} <a href="javascript:void(0)" onclick="openEloChart(${r.tid}, '${(r.name || '').replace(/'/g, "\\'")}', '${r.country || ''}')" style="color:#38bdf8;font-weight:700;text-decoration:none;">${r.name}</a> <span style="color:#64748b;font-size:11px;">(${r.tid})</span></td>
+                    <td style="text-align:right;">${r.s.toFixed(1)}</td>
+                    <td style="text-align:right;">${r.u23.toFixed(1)}</td>
+                    <td style="text-align:right;">${r.u21.toFixed(1)}</td>
+                    <td style="text-align:right;">${r.u18.toFixed(1)}</td>
+                    <td style="text-align:right;color:#fbbf24;font-weight:700;">${r.avg.toFixed(1)}</td>
+                    <td style="text-align:right;color:#34d399;font-weight:800;">${r.total.toFixed(1)}</td>
+                </tr>
+            `).join('');
+        }
+
+        document.getElementById('allAroundBtn').addEventListener('click', () => {
+            document.getElementById('allAroundModal').classList.add('open');
+            loadAllAroundRankings(false);
+        });
+        document.getElementById('closeAllAroundModalBtn').addEventListener('click', () => {
+            document.getElementById('allAroundModal').classList.remove('open');
+        });
+        document.getElementById('allAroundModal').addEventListener('click', (e) => {
+            if (e.target.id === 'allAroundModal') document.getElementById('allAroundModal').classList.remove('open');
+        });
+        document.getElementById('refreshAllAroundBtn').addEventListener('click', () => loadAllAroundRankings(true));
+        document.getElementById('allAroundCountry').addEventListener('change', renderAllAroundTable);
+        document.getElementById('allAroundSearch').addEventListener('input', renderAllAroundTable);
+        document.getElementById('allAroundSort').addEventListener('change', renderAllAroundTable);
+
+        // =========================================================================
+        // 3) EN ZORLU LİGLER (EVRENSEL TOP 100 / ÜLKE TOP 25 - TÜM LİG SEVİYELERİ)
+        // =========================================================================
+        let toughLeaguesState = { age: 'senior', cache: {} };
+
+        async function loadToughLeagues(force = false) {
+            const tbody = document.getElementById('toughLeaguesBody');
+            const age = toughLeaguesState.age;
+            const cached = toughLeaguesState.cache[age];
+            if (!force && cached && (Date.now() - cached.ts < 10 * 60 * 1000)) {
+                renderToughLeaguesTable();
+                return;
+            }
+            tbody.innerHTML = `<tr><td colspan="6" style="padding:30px;text-align:center;color:#94a3b8;">⏳ ${age.toUpperCase()} lig verileri taranıyor...</td></tr>`;
+            try {
+                const cols = `tid,name,country,ind_${age}_elo,league_${age},wleague_${age}`;
+                const allRows = [];
+                let offset = 0;
+                const batchSize = 4;
+                while (true) {
+                    const offsets = Array.from({ length: batchSize }, (_, k) => offset + k * 1000);
+                    const pages = await Promise.all(offsets.map(async off => {
+                        const r = await fetch(`${SUPABASE_URL}/rest/v1/mz_teams?select=${cols}&ind_${age}_elo=not.is.null`, {
+                            headers: { ...HEADERS, 'Range': `${off}-${off + 999}` }
+                        });
+                        return r.ok ? r.json() : [];
+                    }));
+                    let done = false;
+                    for (const p of pages) {
+                        allRows.push(...p);
+                        if (p.length < 1000) done = true;
+                    }
+                    if (done || offset >= 20000) break;
+                    offset += batchSize * 1000;
+                }
+                toughLeaguesState.cache[age] = { rows: allRows, ts: Date.now() };
+                renderToughLeaguesTable();
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="6" style="padding:30px;text-align:center;color:#f87171;">Hata: ${err.message}</td></tr>`;
+            }
+        }
+
+        function renderToughLeaguesTable() {
+            const tbody = document.getElementById('toughLeaguesBody');
+            const age = toughLeaguesState.age;
+            const cached = toughLeaguesState.cache[age];
+            if (!cached) return;
+
+            const scope = document.getElementById('toughLeaguesScope').value;
+            const country = document.getElementById('toughLeaguesCountry').value;
+            const limit = country ? 25 : 100;
+            const minTeams = 4;
+            const groups = new Map();
+
+            for (const t of cached.rows) {
+                const elo = Number(t[`ind_${age}_elo`]);
+                if (!elo) continue;
+                const natL = t[`league_${age}`];
+                const wL = t[`wleague_${age}`];
+
+                if ((scope === 'all' || scope === 'national') && natL) {
+                    if (!country || t.country === country) {
+                        const key = `NAT::${t.country}::${natL}`;
+                        if (!groups.has(key)) groups.set(key, { type: 'national', country: t.country, league: natL, teams: [] });
+                        groups.get(key).teams.push({ tid: t.tid, name: t.name, country: t.country, elo });
+                    }
+                }
+                if ((scope === 'all' || scope === 'world') && wL && !country) {
+                    const key = `WL::${wL}`;
+                    if (!groups.has(key)) groups.set(key, { type: 'world', country: '', league: wL, teams: [] });
+                    groups.get(key).teams.push({ tid: t.tid, name: t.name, country: t.country, elo });
+                }
+            }
+
+            const ranked = Array.from(groups.values())
+                .filter(g => g.teams.length >= minTeams)
+                .map(g => {
+                    g.teams.sort((a, b) => b.elo - a.elo);
+                    const sum = g.teams.reduce((acc, x) => acc + x.elo, 0);
+                    return {
+                        ...g,
+                        avg: sum / g.teams.length,
+                        max: g.teams[0].elo,
+                        min: g.teams[g.teams.length - 1].elo
+                    };
+                })
+                .sort((a, b) => b.avg - a.avg)
+                .slice(0, limit);
+
+            if (ranked.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="padding:30px;text-align:center;color:#94a3b8;">Bu kriterlerde en az ${minTeams} takımlı lig bulunamadı.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = ranked.map((g, i) => {
+                const badge = g.type === 'world'
+                    ? `<span style="background:rgba(168,85,247,0.18);color:#c084fc;border:1px solid rgba(168,85,247,0.35);padding:2px 6px;border-radius:4px;font-size:10.5px;margin-right:6px;">Dünya</span>`
+                    : `${renderCountryBadge(g.country)} `;
+                return `
+                    <tr class="league-row-clickable" data-lg-idx="${i}">
+                        <td style="font-weight:800;color:#94a3b8;">${i + 1}</td>
+                        <td>${badge}<strong style="color:#f8fafc;">${g.league}</strong></td>
+                        <td style="text-align:center;color:#94a3b8;">${g.teams.length}</td>
+                        <td style="text-align:right;color:#34d399;font-weight:800;">${g.avg.toFixed(1)}</td>
+                        <td style="text-align:right;color:#38bdf8;font-weight:700;">${g.max.toFixed(1)}</td>
+                        <td style="text-align:right;color:#94a3b8;">${g.min.toFixed(1)}</td>
+                    </tr>
+                    <tr class="league-expand-row" id="lg-expand-${i}" style="display:none;">
+                        <td colspan="6">
+                            <div class="league-teams-list">
+                                ${g.teams.map(tm => `<span class="league-team-chip" onclick="openEloChart(${tm.tid}, '${(tm.name || '').replace(/'/g, "\\'")}', '${tm.country || ''}')">${renderCountryBadge(tm.country)} ${tm.name} <strong style="color:#34d399;">${tm.elo.toFixed(0)}</strong></span>`).join('')}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            tbody.querySelectorAll('.league-row-clickable').forEach(tr => {
+                tr.onclick = () => {
+                    const exp = document.getElementById(`lg-expand-${tr.dataset.lgIdx}`);
+                    if (exp) exp.style.display = exp.style.display === 'none' ? 'table-row' : 'none';
+                };
+            });
+        }
+
+        document.getElementById('toughLeaguesBtn').addEventListener('click', () => {
+            document.getElementById('toughLeaguesModal').classList.add('open');
+            loadToughLeagues(false);
+        });
+        document.getElementById('closeToughLeaguesModalBtn').addEventListener('click', () => {
+            document.getElementById('toughLeaguesModal').classList.remove('open');
+        });
+        document.getElementById('toughLeaguesModal').addEventListener('click', (e) => {
+            if (e.target.id === 'toughLeaguesModal') document.getElementById('toughLeaguesModal').classList.remove('open');
+        });
+        document.getElementById('refreshToughLeaguesBtn').addEventListener('click', () => loadToughLeagues(true));
+        document.getElementById('toughLeaguesScope').addEventListener('change', renderToughLeaguesTable);
+        document.getElementById('toughLeaguesCountry').addEventListener('change', renderToughLeaguesTable);
+        document.querySelectorAll('#toughLeaguesCatTabs .tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#toughLeaguesCatTabs .tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                toughLeaguesState.age = btn.dataset.tlAge;
+                loadToughLeagues(false);
+            });
+        });
+
+        populateModalCountrySelects();
         populateCountryDropdown();
         updateFavCountUI();
         updateSeasonBadge();
