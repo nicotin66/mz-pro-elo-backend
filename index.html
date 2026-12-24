@@ -947,7 +947,7 @@
             </div>
             <div class="h2h-grid">
                 <div class="h2h-input-wrap">
-                    <input type="text" id="h2hInputA" class="h2h-input" placeholder="1. Takım adı veya ID..." autocomplete="off">
+                    <input type="text" id="h2hInputA" class="h2h-input" placeholder="1. Takım adı, kullanıcı adı veya ID..." autocomplete="off">
                     <div id="h2hSuggestA" class="h2h-suggest"></div>
                 </div>
                 <div style="display:flex;gap:6px;justify-content:center;">
@@ -955,7 +955,7 @@
                     <button id="h2hCompareBtn" class="live-btn" style="padding:8px 14px;">⚡ Tahmin Et</button>
                 </div>
                 <div class="h2h-input-wrap">
-                    <input type="text" id="h2hInputB" class="h2h-input" placeholder="2. Takım adı veya ID..." autocomplete="off">
+                    <input type="text" id="h2hInputB" class="h2h-input" placeholder="2. Takım adı, kullanıcı adı veya ID..." autocomplete="off">
                     <div id="h2hSuggestB" class="h2h-suggest"></div>
                 </div>
             </div>
@@ -2949,7 +2949,7 @@
                         if (!res.ok) return;
                         const rows = await res.json();
                         if (!Array.isArray(rows) || rows.length === 0) {
-                            suggest.innerHTML = `<div style="padding:8px 12px;color:#64748b;font-size:12px;">Sonuç bulunamadı</div>`;
+                            suggest.innerHTML = `<div style="padding:8px 12px;color:#94a3b8;font-size:12px;">Havuzda yok — <strong>⚡ Tahmin Et</strong> ile canlı sorgulanır</div>`;
                             suggest.style.display = 'block';
                             return;
                         }
@@ -2974,6 +2974,14 @@
                 }, 250);
             });
 
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    suggest.style.display = 'none';
+                    runH2hComparison();
+                }
+            });
+
             document.addEventListener('click', (e) => {
                 if (!input.contains(e.target) && !suggest.contains(e.target)) {
                     suggest.style.display = 'none';
@@ -2981,34 +2989,82 @@
             });
         }
 
+        async function resolveH2hTeam(rawInput, selectedTid) {
+            const cols = 'tid,name,country,ind_senior_elo,ind_u23_elo,ind_u21_elo,ind_u18_elo,senior_elo,u23_elo,u21_elo,u18_elo,league_senior,wleague_senior,league_u23,wleague_u23,league_u21,wleague_u21,league_u18,wleague_u18';
+            const clean = String(rawInput || '').trim();
+            const tidToCheck = selectedTid || (/^\d+$/.test(clean) ? Number(clean) : null);
+
+            if (tidToCheck) {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/mz_teams?tid=eq.${tidToCheck}&select=${cols}&limit=1`, { headers: HEADERS });
+                if (res.ok) {
+                    const rows = await res.json();
+                    if (Array.isArray(rows) && rows.length > 0) return rows[0];
+                }
+            } else if (clean.length >= 2) {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/mz_teams?name=ilike.*${encodeURIComponent(clean)}*&select=${cols}&order=ind_senior_elo.desc.nullslast&limit=1`, { headers: HEADERS });
+                if (res.ok) {
+                    const rows = await res.json();
+                    if (Array.isArray(rows) && rows.length > 0) return rows[0];
+                }
+            }
+
+            if (!clean && !tidToCheck) return null;
+            const lookupParam = tidToCheck ? `tid=${tidToCheck}` : `username=${encodeURIComponent(clean)}`;
+            const liveRes = await fetch(`${SUPABASE_URL}/functions/v1/live-elo?${lookupParam}`, {
+                headers: { 'apikey': ANON_KEY, 'Authorization': `Bearer ${ANON_KEY}` }
+            });
+            if (!liveRes.ok) return null;
+            const data = await liveRes.json().catch(() => null);
+            if (!data || !data.tid) return null;
+            return {
+                tid: Number(data.tid),
+                name: data.teamName || data.name || `Takım #${data.tid}`,
+                country: data.country || '',
+                ind_senior_elo: data.independent?.senior ?? null,
+                ind_u23_elo: data.independent?.u23 ?? null,
+                ind_u21_elo: data.independent?.u21 ?? null,
+                ind_u18_elo: data.independent?.u18 ?? null,
+                senior_elo: data.stats?.senior ?? null,
+                u23_elo: data.stats?.u23 ?? null,
+                u21_elo: data.stats?.u21 ?? null,
+                u18_elo: data.stats?.u18 ?? null,
+                league_senior: data.leagues?.senior?.national ?? null,
+                wleague_senior: data.leagues?.senior?.world ?? null,
+                league_u23: data.leagues?.u23?.national ?? null,
+                wleague_u23: data.leagues?.u23?.world ?? null,
+                league_u21: data.leagues?.u21?.national ?? null,
+                wleague_u21: data.leagues?.u21?.world ?? null,
+                league_u18: data.leagues?.u18?.national ?? null,
+                wleague_u18: data.leagues?.u18?.world ?? null
+            };
+        }
+
         async function runH2hComparison() {
             const area = document.getElementById('h2hResultArea');
             const valA = document.getElementById('h2hInputA').value.trim();
             const valB = document.getElementById('h2hInputB').value.trim();
-            if (!h2hState.teamA && /^\d+$/.test(valA)) h2hState.teamA = Number(valA);
-            if (!h2hState.teamB && /^\d+$/.test(valB)) h2hState.teamB = Number(valB);
 
-            if (!h2hState.teamA || !h2hState.teamB) {
-                area.innerHTML = `<div style="padding:24px;text-align:center;color:#fbbf24;">Lütfen her iki takım için de listeden seçim yapın veya geçerli bir Takım ID girin.</div>`;
-                return;
-            }
-            if (h2hState.teamA === h2hState.teamB) {
-                area.innerHTML = `<div style="padding:24px;text-align:center;color:#f87171;">Lütfen iki farklı takım seçin.</div>`;
+            if ((!h2hState.teamA && !valA) || (!h2hState.teamB && !valB)) {
+                area.innerHTML = `<div style="padding:24px;text-align:center;color:#fbbf24;">Lütfen her iki kutuya da Takım Adı, Kullanıcı Adı veya Takım ID girin.</div>`;
                 return;
             }
 
-            area.innerHTML = `<div style="padding:30px;text-align:center;color:#94a3b8;">⏳ Takım verileri çekiliyor ve olasılıklar hesaplanıyor...</div>`;
+            area.innerHTML = `<div style="padding:30px;text-align:center;color:#94a3b8;">⏳ Takım verileri ve canlı Pro-ELO sorgulanıyor...</div>`;
             try {
-                const cols = 'tid,name,country,ind_senior_elo,ind_u23_elo,ind_u21_elo,ind_u18_elo,senior_elo,u23_elo,u21_elo,u18_elo,league_senior,wleague_senior,league_u23,wleague_u23,league_u21,wleague_u21,league_u18,wleague_u18';
-                const res = await fetch(`${SUPABASE_URL}/rest/v1/mz_teams?tid=in.(${h2hState.teamA},${h2hState.teamB})&select=${cols}`, { headers: HEADERS });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const rows = await res.json();
-                const a = rows.find(r => Number(r.tid) === h2hState.teamA);
-                const b = rows.find(r => Number(r.tid) === h2hState.teamB);
+                const [a, b] = await Promise.all([
+                    resolveH2hTeam(valA, h2hState.teamA),
+                    resolveH2hTeam(valB, h2hState.teamB)
+                ]);
                 if (!a || !b) {
-                    area.innerHTML = `<div style="padding:24px;text-align:center;color:#f87171;">Takımlardan biri veritabanında bulunamadı.</div>`;
+                    area.innerHTML = `<div style="padding:24px;text-align:center;color:#f87171;">${!a ? '1. takım' : '2. takım'} bulunamadı. Takım ID veya ManagerZone kullanıcı adı ile deneyin.</div>`;
                     return;
                 }
+                if (Number(a.tid) === Number(b.tid)) {
+                    area.innerHTML = `<div style="padding:24px;text-align:center;color:#f87171;">Lütfen iki farklı takım seçin.</div>`;
+                    return;
+                }
+                h2hState.teamA = Number(a.tid);
+                h2hState.teamB = Number(b.tid);
                 h2hState.dataA = a;
                 h2hState.dataB = b;
                 renderH2hResult();
