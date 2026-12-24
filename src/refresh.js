@@ -235,6 +235,15 @@ async function main() {
             let wleagueU21 = team.wleague_u21 || null;
             let leagueU18 = team.league_u18 || null;
             let wleagueU18 = team.wleague_u18 || null;
+            const latestLeagueDate = {};
+            const pickLatest = (key, curVal, mDate, nextVal) => {
+                const d = String(mDate || '');
+                if (!latestLeagueDate[key] || d >= latestLeagueDate[key]) {
+                    latestLeagueDate[key] = d;
+                    return nextVal;
+                }
+                return curVal;
+            };
 
             for (const m of raw) {
                 const self = Number(m.home.tid) === tid ? m.home : m.away;
@@ -251,14 +260,14 @@ async function main() {
                 }
                 const rawType = (m.rawType || '').toLowerCase();
                 const typeName = m.typeName || '';
-                if (rawType === 'league' && typeName) leagueSenior = typeName;
-                else if (rawType === 'world_league' && typeName) wleagueSenior = typeName;
-                else if (rawType === 'u23_league' && typeName) leagueU23 = typeName;
-                else if (rawType === 'u23_world_league' && typeName) wleagueU23 = typeName;
-                else if (rawType === 'u21_league' && typeName) leagueU21 = typeName;
-                else if (rawType === 'u21_world_league' && typeName) wleagueU21 = typeName;
-                else if (rawType === 'u18_league' && typeName) leagueU18 = typeName;
-                else if (rawType === 'u18_world_league' && typeName) wleagueU18 = typeName;
+                if (rawType === 'league' && typeName) leagueSenior = pickLatest('league', leagueSenior, m.date, typeName);
+                else if (rawType === 'world_league' && typeName) wleagueSenior = pickLatest('world_league', wleagueSenior, m.date, typeName);
+                else if (rawType === 'u23_league' && typeName) leagueU23 = pickLatest('u23_league', leagueU23, m.date, typeName);
+                else if (rawType === 'u23_world_league' && typeName) wleagueU23 = pickLatest('u23_world_league', wleagueU23, m.date, typeName);
+                else if (rawType === 'u21_league' && typeName) leagueU21 = pickLatest('u21_league', leagueU21, m.date, typeName);
+                else if (rawType === 'u21_world_league' && typeName) wleagueU21 = pickLatest('u21_world_league', wleagueU21, m.date, typeName);
+                else if (rawType === 'u18_league' && typeName) leagueU18 = pickLatest('u18_league', leagueU18, m.date, typeName);
+                else if (rawType === 'u18_world_league' && typeName) wleagueU18 = pickLatest('u18_world_league', wleagueU18, m.date, typeName);
 
                 if (snapshotCutoff && m.date && String(m.date) >= snapshotCutoff && !postCutoffMatches.has(m.mid)) {
                     postCutoffMatches.set(m.mid, m);
@@ -399,29 +408,29 @@ async function main() {
         const mTypeName = m.typeName || '';
         if (mTypeName) {
             if (mRawType === 'league') {
-                if (!homeRow.league_senior) homeRow.league_senior = mTypeName;
-                if (!awayRow.league_senior) awayRow.league_senior = mTypeName;
+                homeRow.league_senior = mTypeName;
+                awayRow.league_senior = mTypeName;
             } else if (mRawType === 'world_league') {
-                if (!homeRow.wleague_senior) homeRow.wleague_senior = mTypeName;
-                if (!awayRow.wleague_senior) awayRow.wleague_senior = mTypeName;
+                homeRow.wleague_senior = mTypeName;
+                awayRow.wleague_senior = mTypeName;
             } else if (mRawType === 'u23_league') {
-                if (!homeRow.league_u23) homeRow.league_u23 = mTypeName;
-                if (!awayRow.league_u23) awayRow.league_u23 = mTypeName;
+                homeRow.league_u23 = mTypeName;
+                awayRow.league_u23 = mTypeName;
             } else if (mRawType === 'u23_world_league') {
-                if (!homeRow.wleague_u23) homeRow.wleague_u23 = mTypeName;
-                if (!awayRow.wleague_u23) awayRow.wleague_u23 = mTypeName;
+                homeRow.wleague_u23 = mTypeName;
+                awayRow.wleague_u23 = mTypeName;
             } else if (mRawType === 'u21_league') {
-                if (!homeRow.league_u21) homeRow.league_u21 = mTypeName;
-                if (!awayRow.league_u21) awayRow.league_u21 = mTypeName;
+                homeRow.league_u21 = mTypeName;
+                awayRow.league_u21 = mTypeName;
             } else if (mRawType === 'u21_world_league') {
-                if (!homeRow.wleague_u21) homeRow.wleague_u21 = mTypeName;
-                if (!awayRow.wleague_u21) awayRow.wleague_u21 = mTypeName;
+                homeRow.wleague_u21 = mTypeName;
+                awayRow.wleague_u21 = mTypeName;
             } else if (mRawType === 'u18_league') {
-                if (!homeRow.league_u18) homeRow.league_u18 = mTypeName;
-                if (!awayRow.league_u18) awayRow.league_u18 = mTypeName;
+                homeRow.league_u18 = mTypeName;
+                awayRow.league_u18 = mTypeName;
             } else if (mRawType === 'u18_world_league') {
-                if (!homeRow.wleague_u18) homeRow.wleague_u18 = mTypeName;
-                if (!awayRow.wleague_u18) awayRow.wleague_u18 = mTypeName;
+                homeRow.wleague_u18 = mTypeName;
+                awayRow.wleague_u18 = mTypeName;
             }
         }
 
