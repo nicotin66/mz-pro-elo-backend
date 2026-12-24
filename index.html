@@ -3184,18 +3184,22 @@
                 listEl.innerHTML = `<div style="color:#94a3b8;font-size:12px;">⏳ Maçlar aranıyor...</div>`;
                 try {
                     const q = `or=(and(home_tid.eq.${a.tid},away_tid.eq.${b.tid}),and(home_tid.eq.${b.tid},away_tid.eq.${a.tid}))`;
-                    const res = await fetch(`${SUPABASE_URL}/rest/v1/mz_ind_matches?select=played_at,category,home_tid,away_tid,home_goals,away_goals&${q}&order=played_at.desc&limit=30`, { headers: HEADERS });
+                    const res = await fetch(`${SUPABASE_URL}/rest/v1/mz_ind_matches?select=mid,played_at,category,home_tid,away_tid,home_delta,away_delta&${q}&order=played_at.desc&limit=30`, { headers: HEADERS });
                     if (!res.ok) throw new Error(`HTTP ${res.status}`);
                     const mRows = await res.json();
                     if (!Array.isArray(mRows) || mRows.length === 0) {
                         listEl.innerHTML = `<div style="color:#94a3b8;font-size:12px;">18.11.2026 tarihinden sonra aralarında kayıtlı maç bulunamadı.</div>`;
                         return;
                     }
-                    listEl.innerHTML = `<table class="pro-modal-table"><thead><tr><th>Tarih</th><th>Kategori</th><th>Ev Sahibi</th><th style="text-align:center;">Skor</th><th>Deplasman</th></tr></thead><tbody>` +
+                    listEl.innerHTML = `<table class="pro-modal-table"><thead><tr><th>Tarih</th><th>Kategori</th><th>Ev Sahibi</th><th style="text-align:center;">ELO Değişimi</th><th>Deplasman</th><th style="text-align:center;">Maç</th></tr></thead><tbody>` +
                         mRows.map(m => {
                             const hName = Number(m.home_tid) === Number(a.tid) ? a.name : b.name;
                             const aName = Number(m.away_tid) === Number(a.tid) ? a.name : b.name;
-                            return `<tr><td>${String(m.played_at || '').slice(0, 10)}</td><td>${(m.category || '').toUpperCase()}</td><td>${hName}</td><td style="text-align:center;font-weight:800;color:#38bdf8;">${m.home_goals} - ${m.away_goals}</td><td>${aName}</td></tr>`;
+                            const hd = Number(m.home_delta || 0);
+                            const ad = Number(m.away_delta || 0);
+                            const hdStr = (hd > 0 ? '+' : '') + hd.toFixed(1);
+                            const adStr = (ad > 0 ? '+' : '') + ad.toFixed(1);
+                            return `<tr><td>${String(m.played_at || '').slice(0, 10)}</td><td>${(m.category || '').toUpperCase()}</td><td>${hName}</td><td style="text-align:center;font-weight:700;"><span style="color:${hd > 0 ? '#4ade80' : (hd < 0 ? '#f87171' : '#94a3b8')}">${hdStr}</span> / <span style="color:${ad > 0 ? '#4ade80' : (ad < 0 ? '#f87171' : '#94a3b8')}">${adStr}</span></td><td>${aName}</td><td style="text-align:center;"><a href="https://www.managerzone.com/?p=match&sub=result&mid=${m.mid}" target="_blank" style="color:#38bdf8;text-decoration:none;font-weight:700;">🔗</a></td></tr>`;
                         }).join('') + `</tbody></table>`;
                 } catch (err) {
                     listEl.innerHTML = `<div style="color:#f87171;font-size:12px;">Maçlar alınamadı: ${err.message}</div>`;
