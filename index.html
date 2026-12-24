@@ -3373,7 +3373,7 @@
             }
             tbody.innerHTML = `<tr><td colspan="6" style="padding:30px;text-align:center;color:#94a3b8;">⏳ ${age.toUpperCase()} lig verileri taranıyor...</td></tr>`;
             try {
-                const cols = `tid,name,country,ind_${age}_elo,league_${age},wleague_${age},last_scanned`;
+                const cols = `tid,name,country,ind_${age}_elo,league_${age},wleague_${age},last_scanned_at`;
                 const allRows = [];
                 const seenTids = new Set();
                 let offset = 0;
@@ -3428,13 +3428,13 @@
                     if (!country || t.country === country) {
                         const key = `NAT::${t.country}::${natL}`;
                         if (!groups.has(key)) groups.set(key, { type: 'national', country: t.country, league: natL, teams: [] });
-                        groups.get(key).teams.push({ tid: t.tid, name: t.name, country: t.country, elo, scanned: t.last_scanned || '' });
+                        groups.get(key).teams.push({ tid: t.tid, name: t.name, country: t.country, elo, scanned: t.last_scanned_at || '' });
                     }
                 }
                 if ((scope === 'all' || scope === 'world') && wL && !country) {
                     const key = `WL::${wL}`;
                     if (!groups.has(key)) groups.set(key, { type: 'world', country: '', league: wL, teams: [] });
-                    groups.get(key).teams.push({ tid: t.tid, name: t.name, country: t.country, elo, scanned: t.last_scanned || '' });
+                    groups.get(key).teams.push({ tid: t.tid, name: t.name, country: t.country, elo, scanned: t.last_scanned_at || '' });
                 }
             }
 
