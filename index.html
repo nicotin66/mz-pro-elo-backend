@@ -2949,8 +2949,24 @@
                         if (!res.ok) return;
                         const rows = await res.json();
                         if (!Array.isArray(rows) || rows.length === 0) {
-                            suggest.innerHTML = `<div style="padding:8px 12px;color:#94a3b8;font-size:12px;">Havuzda yok — <strong>⚡ Tahmin Et</strong> ile canlı sorgulanır</div>`;
+                            suggest.innerHTML = `<div class="h2h-suggest-item" id="${suggestId}_live" style="color:#fbbf24;"><span>⚡ <strong>"${q.replace(/</g, '&lt;')}"</strong> için canlı bul ve seç</span><span style="font-size:11px;color:#94a3b8;">Tıkla</span></div>`;
                             suggest.style.display = 'block';
+                            const liveItem = document.getElementById(`${suggestId}_live`);
+                            if (liveItem) {
+                                liveItem.onclick = async () => {
+                                    liveItem.innerHTML = `<span style="color:#93c5fd;">⏳ "${q.replace(/</g, '&lt;')}" canlı sorgulanıyor...</span>`;
+                                    const team = await resolveH2hTeam(q, null);
+                                    if (team) {
+                                        input.value = `${team.name} (${team.tid})`;
+                                        h2hState[side === 'A' ? 'teamA' : 'teamB'] = Number(team.tid);
+                                        h2hState[side === 'A' ? 'dataA' : 'dataB'] = team;
+                                        suggest.style.display = 'none';
+                                        if (h2hState.teamA && h2hState.teamB) runH2hComparison();
+                                    } else {
+                                        liveItem.innerHTML = `<span style="color:#f87171;">❌ "${q.replace(/</g, '&lt;')}" bulunamadı</span>`;
+                                    }
+                                };
+                            }
                             return;
                         }
                         suggest.innerHTML = rows.map(r => `
