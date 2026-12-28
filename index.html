@@ -1045,7 +1045,7 @@
             <div class="chart-modal-head">
                 <div>
                     <h2 style="font-size:17px;font-weight:800;color:#fff;">🏟️ En Zorlu Ligler (Tüm Lig Seviyeleri)</h2>
-                    <div id="toughLeaguesSub" style="font-size:12px;color:#94a3b8;margin-top:3px;">Evrenselde en zorlu 100 lig • Ülke seçiminde en zorlu 25 lig (tıkla ve takımları gör)</div>
+                    <div id="toughLeaguesSub" style="font-size:12px;color:#94a3b8;margin-top:3px;">Evrenselde en zorlu 100 lig • Ülke seçiminde en zorlu 25 lig • Senior ulusal lig kadroları doğrudan MZ lig sayfasından (tıkla ve takımları gör)</div>
                 </div>
                 <div style="display:flex;gap:8px;align-items:center;">
                     <button class="chart-modal-close" id="refreshToughLeaguesBtn">↻ Yenile</button>
@@ -3401,12 +3401,35 @@
         // =========================================================================
         // 3) EN ZORLU LİGLER (EVRENSEL TOP 100 / ÜLKE TOP 25 - TÜM LİG SEVİYELERİ)
         // =========================================================================
-        let toughLeaguesState = { age: 'senior', cache: {} };
+        let toughLeaguesState = { age: 'senior', cache: {}, rosterCache: {}, rosterLoading: {} };
+
+        // Senior ulusal ligler: kadrolar doğrudan MZ lig sayfasından (mz_league_rosters).
+        // Fikstür / maç geçmişi tahmini YOK — ligde kim varsa ELO ortalaması onlardan.
+        async function fetchRosterLeagues(country, force = false) {
+            const key = country || '__ALL__';
+            const c = toughLeaguesState.rosterCache[key];
+            if (!force && c && (Date.now() - c.ts < 10 * 60 * 1000)) return c.rows;
+            if (toughLeaguesState.rosterLoading[key]) return toughLeaguesState.rosterLoading[key];
+            const p = (async () => {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_tough_national_leagues`, {
+                    method: 'POST',
+                    headers: { ...HEADERS, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ p_country: country || null, p_limit: country ? 25 : 100, p_min_rated: 6 })
+                });
+                if (!res.ok) throw new Error(`Lig kadroları alınamadı (HTTP ${res.status})`);
+                const rows = await res.json();
+                toughLeaguesState.rosterCache[key] = { rows: Array.isArray(rows) ? rows : [], ts: Date.now() };
+                return toughLeaguesState.rosterCache[key].rows;
+            })();
+            toughLeaguesState.rosterLoading[key] = p;
+            try { return await p; } finally { delete toughLeaguesState.rosterLoading[key]; }
+        }
 
         async function loadToughLeagues(force = false) {
             const tbody = document.getElementById('toughLeaguesBody');
             const age = toughLeaguesState.age;
             const cached = toughLeaguesState.cache[age];
+            if (force) toughLeaguesState.rosterCache = {};
             if (!force && cached && (Date.now() - cached.ts < 10 * 60 * 1000)) {
                 renderToughLeaguesTable();
                 return;
@@ -3458,13 +3481,46 @@
             const minTeams = 4;
             const groups = new Map();
 
+            // Senior ulusal ligler -> gerçek MZ lig kadroları
+            let rosterRows = null;
+            const wantRosters = age === 'senior' && scope !== 'world';
+            if (wantRosters) {
+                const rc = toughLeaguesState.rosterCache[country || '__ALL__'];
+                if (!rc) {
+                    tbody.innerHTML = `<tr><td colspan="6" style="padding:30px;text-align:center;color:#94a3b8;">⏳ Lig kadroları (MZ lig sayfaları) yükleniyor...</td></tr>`;
+                    fetchRosterLeagues(country)
+                        .then(() => renderToughLeaguesTable())
+                        .catch(err => {
+                            toughLeaguesState.rosterCache[country || '__ALL__'] = { rows: [], ts: Date.now(), err: err.message };
+                            renderToughLeaguesTable();
+                        });
+                    return;
+                }
+                if (rc.rows.length > 0) rosterRows = rc.rows;
+            }
+            const rosterReady = Array.isArray(rosterRows);
+            const rankedRoster = rosterReady ? rosterRows.map(r => {
+                const all = Array.isArray(r.teams) ? r.teams : [];
+                return {
+                    type: 'national',
+                    country: r.country,
+                    league: r.name,
+                    teamCount: Number(r.team_count) || all.length,
+                    ratedCount: Number(r.rated_count) || 0,
+                    teams: all.map(x => ({ tid: x.tid, name: x.name, country: r.country, elo: x.elo == null ? null : Number(x.elo) })),
+                    avg: Number(r.avg_elo),
+                    max: Number(r.max_elo),
+                    min: Number(r.min_elo)
+                };
+            }) : [];
+
             for (const t of cached.rows) {
                 const elo = Number(t[`ind_${age}_elo`]);
                 if (!elo) continue;
                 const natL = t[`league_${age}`];
                 const wL = t[`wleague_${age}`];
 
-                if ((scope === 'all' || scope === 'national') && natL) {
+                if ((scope === 'all' || scope === 'national') && natL && !rosterReady) {
                     if (!country || t.country === country) {
                         const key = `NAT::${t.country}::${natL}`;
                         if (!groups.has(key)) groups.set(key, { type: 'national', country: t.country, league: natL, teams: [] });
@@ -3489,11 +3545,14 @@
                     const sum = g.teams.reduce((acc, x) => acc + x.elo, 0);
                     return {
                         ...g,
+                        teamCount: g.teams.length,
+                        ratedCount: g.teams.length,
                         avg: sum / g.teams.length,
                         max: g.teams[0].elo,
                         min: g.teams[g.teams.length - 1].elo
                     };
                 })
+                .concat(rankedRoster)
                 .sort((a, b) => b.avg - a.avg)
                 .slice(0, limit);
 
@@ -3510,7 +3569,7 @@
                     <tr class="league-row-clickable" data-lg-idx="${i}">
                         <td style="font-weight:800;color:#94a3b8;">${i + 1}</td>
                         <td>${badge}<strong style="color:#f8fafc;">${g.league}</strong></td>
-                        <td style="text-align:center;color:#94a3b8;">${g.teams.length}</td>
+                        <td style="text-align:center;color:#94a3b8;" title="${g.ratedCount < g.teamCount ? `${g.teamCount} takımın ${g.ratedCount} tanesinin ELO'su var (ortalama bunlardan)` : ''}">${g.teamCount}${g.ratedCount < g.teamCount ? `<span style="font-size:10.5px;color:#64748b;"> (${g.ratedCount} ELO)</span>` : ''}</td>
                         <td style="text-align:right;color:#34d399;font-weight:800;">${g.avg.toFixed(1)}</td>
                         <td style="text-align:right;color:#38bdf8;font-weight:700;">${g.max.toFixed(1)}</td>
                         <td style="text-align:right;color:#94a3b8;">${g.min.toFixed(1)}</td>
@@ -3518,7 +3577,7 @@
                     <tr class="league-expand-row" id="lg-expand-${i}" style="display:none;">
                         <td colspan="6">
                             <div class="league-teams-list">
-                                ${g.teams.map(tm => `<span class="league-team-chip" onclick="openEloChart(${tm.tid}, '${(tm.name || '').replace(/'/g, "\\'")}', '${tm.country || ''}')">${renderCountryBadge(tm.country)} ${tm.name} <strong style="color:#34d399;">${tm.elo.toFixed(0)}</strong></span>`).join('')}
+                                ${g.teams.map(tm => `<span class="league-team-chip" onclick="openEloChart(${tm.tid}, '${String(tm.name || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, "\\'")}', '${tm.country || ''}')">${renderCountryBadge(tm.country)} ${String(tm.name || '').replace(/</g, '&lt;')} ${tm.elo == null ? '<strong style="color:#64748b;">ELO yok</strong>' : `<strong style="color:#34d399;">${tm.elo.toFixed(0)}</strong>`}</span>`).join('')}
                             </div>
                         </td>
                     </tr>

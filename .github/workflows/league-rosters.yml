@@ -1,0 +1,39 @@
+name: MZ League Rosters Sync
+
+# Lig kadroları (hangi takım hangi ligde) doğrudan MZ lig sayfasından okunur.
+# Günde 1 kez, MZ ölü saatinde (04:05 TR = 01:05 UTC).
+on:
+  schedule:
+    - cron: '5 1 * * *'
+  workflow_dispatch:
+    inputs:
+      only_cc:
+        description: 'Sadece bu ülkeler (örn: TR,BR). Boş = 100 ülkenin tamamı'
+        required: false
+        default: ''
+
+concurrency:
+  group: league-rosters
+  cancel-in-progress: false
+
+jobs:
+  sync-rosters:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Node.js 20 kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Lig kadrolarını senkronize et
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          ONLY_CC: ${{ github.event.inputs.only_cc || '' }}
+          LEAGUE_CONCURRENCY: '4'
+          REQUEST_DELAY_MS: '200'
+        run: node src/syncLeagueRosters.js

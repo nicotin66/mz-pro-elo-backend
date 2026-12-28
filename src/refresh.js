@@ -582,6 +582,15 @@ async function main() {
         await insertMissingTeams(newRows);
     }
 
+    // Senior ulusal lig adı: maç geçmişi tahmini değil, MZ lig sayfası kadrosu esas alınır
+    try {
+        await fetch(`${SUPABASE_URL}/rest/v1/rpc/apply_league_rosters`, {
+            method: 'POST',
+            headers: { ...headers, 'Content-Type': 'application/json' },
+            body: '{}'
+        });
+    } catch (_) {}
+
     const durationSec = Math.round((Date.now() - started) / 1000);
     if (hasV2) {
         const metaPayload = {

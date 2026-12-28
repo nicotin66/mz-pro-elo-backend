@@ -8,7 +8,8 @@
     "discover": "node src/discoverAllCountries.js",
     "snapshot": "node src/snapshotAll.js",
     "refresh": "node src/refresh.js",
-    "crawl": "node src/crawler.js"
+    "crawl": "node src/crawler.js",
+    "rosters": "node src/syncLeagueRosters.js"
   },
   "engines": {
     "node": ">=20.0.0"
