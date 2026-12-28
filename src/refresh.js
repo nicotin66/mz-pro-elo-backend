@@ -616,6 +616,34 @@ async function main() {
                 metaPayload.ind_cat_counts = JSON.stringify(Object.fromEntries(catEntries));
             }
         } catch (_) {}
+        try {
+            const since24hDate = new Date(Date.now() - 24 * 60 * 60 * 1000);
+            const since24hIso = since24hDate.toISOString();
+            const since24hMz = new Intl.DateTimeFormat('sv-SE', {
+                timeZone: 'Europe/Stockholm',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false
+            }).format(since24hDate);
+            const [resT24, resM24] = await Promise.all([
+                fetch(`${SUPABASE_URL}/rest/v1/mz_teams?select=tid&last_scanned_at=gte.${encodeURIComponent(since24hIso)}&limit=1`, {
+                    headers: { ...headers, Prefer: 'count=exact' }
+                }),
+                fetch(`${SUPABASE_URL}/rest/v1/mz_ind_matches?select=mid&played_at=gte.${encodeURIComponent(since24hMz)}&limit=1`, {
+                    headers: { ...headers, Prefer: 'count=exact' }
+                })
+            ]);
+            if (resT24.ok && resM24.ok) {
+                const teams24h = parseInt((resT24.headers.get('content-range') || '').split('/')[1] || '', 10);
+                const matches24h = parseInt((resM24.headers.get('content-range') || '').split('/')[1] || '', 10);
+                if (!Number.isNaN(teams24h) && !Number.isNaN(matches24h)) {
+                    metaPayload.last_24h_stats = JSON.stringify({ teams: teams24h, matches: matches24h });
+                }
+            }
+        } catch (_) {}
         await upsertMeta(metaPayload);
 
         // 21+ gün resmi maç oynamayan / banlı takımlara günde 1 kez hafif düşüş (-0.25 ELO/gün)

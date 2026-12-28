@@ -2238,10 +2238,19 @@
                         if (meta.last_refresh_stats) {
                             try {
                                 const st = JSON.parse(meta.last_refresh_stats);
-                                extra = ` • Son tur: ${st.scannedTeams} takım, ${st.indScoredMatches} etki eden yeni maç`;
+                                extra = ` • Son tur: ${Number(st.scannedTeams).toLocaleString('tr-TR')} takım, ${Number(st.indScoredMatches).toLocaleString('tr-TR')} etki eden yeni maç`;
                             } catch (_) {}
                         }
-                        document.getElementById('stat-snapshot-info').textContent = `Çapa: ${snapTr}${extra}`;
+                        let line24h = '';
+                        if (meta.last_24h_stats) {
+                            try {
+                                const s24 = JSON.parse(meta.last_24h_stats);
+                                if (s24 && s24.teams != null && s24.matches != null) {
+                                    line24h = `<div style="margin-top:3px;color:#93c5fd;">Son 24s: ${Number(s24.teams).toLocaleString('tr-TR')} takım, ${Number(s24.matches).toLocaleString('tr-TR')} etki eden maç</div>`;
+                                }
+                            } catch (_) {}
+                        }
+                        document.getElementById('stat-snapshot-info').innerHTML = `Çapa: ${snapTr}${extra}${line24h}`;
                     }
                 }
             } catch (e) {
