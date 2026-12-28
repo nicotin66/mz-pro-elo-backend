@@ -629,7 +629,7 @@ async function main() {
                 hour12: false
             }).format(since24hDate);
             const [resT24, resM24] = await Promise.all([
-                fetch(`${SUPABASE_URL}/rest/v1/mz_teams?select=tid&last_scanned_at=gte.${encodeURIComponent(since24hIso)}&limit=1`, {
+                fetch(`${SUPABASE_URL}/rest/v1/mz_teams?select=tid&or=(snap_senior.not.is.null,snap_u23.not.is.null,snap_u21.not.is.null,snap_u18.not.is.null)&last_scanned_at=gte.${encodeURIComponent(since24hIso)}&limit=1`, {
                     headers: { ...headers, Prefer: 'count=exact' }
                 }),
                 fetch(`${SUPABASE_URL}/rest/v1/mz_ind_matches?select=mid&played_at=gte.${encodeURIComponent(since24hMz)}&limit=1`, {
