@@ -41,6 +41,7 @@ const OFF_PEAK_ONLY = process.env.OFF_PEAK_ONLY !== 'false';
 const FORCE_RUN = process.env.FORCE_RUN === 'true';
 // Ölü saatler: 02:00–10:59 TR = 23:00–07:59 UTC (tüm günlük maçların sadece %3,7'si)
 const OFF_PEAK_UTC_HOURS = new Set([23, 0, 1, 2, 3, 4, 5, 6, 7]);
+const ACTIVE_POOL_FILTER = 'or=(snap_senior.not.is.null,snap_u23.not.is.null,snap_u21.not.is.null,snap_u18.not.is.null,ind_matches.gte.10)';
 
 const headers = { apikey: KEY, Authorization: `Bearer ${KEY}` };
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -167,7 +168,7 @@ async function pickQueue(hasIndColumns) {
 
     // 4) Aktif takımlardan en uzun süredir taranmamış olanlar (bot/ölü kulüpler hariç!)
     const activeFilter = hasIndColumns
-        ? '&or=(snap_senior.not.is.null,snap_u23.not.is.null,snap_u21.not.is.null,snap_u18.not.is.null)'
+        ? `&${ACTIVE_POOL_FILTER}`
         : '&senior_elo=not.is.null';
     const targetTotal = map.size + ROTATE_LIMIT;
     const rot = await fetchPaged(
@@ -629,7 +630,7 @@ async function main() {
                 hour12: false
             }).format(since24hDate);
             const [resT24, resM24] = await Promise.all([
-                fetch(`${SUPABASE_URL}/rest/v1/mz_teams?select=tid&or=(snap_senior.not.is.null,snap_u23.not.is.null,snap_u21.not.is.null,snap_u18.not.is.null)&last_scanned_at=gte.${encodeURIComponent(since24hIso)}&limit=1`, {
+                fetch(`${SUPABASE_URL}/rest/v1/mz_teams?select=tid&${ACTIVE_POOL_FILTER}&last_scanned_at=gte.${encodeURIComponent(since24hIso)}&limit=1`, {
                     headers: { ...headers, Prefer: 'count=exact' }
                 }),
                 fetch(`${SUPABASE_URL}/rest/v1/mz_ind_matches?select=mid&played_at=gte.${encodeURIComponent(since24hMz)}&limit=1`, {

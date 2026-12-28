@@ -2118,7 +2118,7 @@
 
         async function fetchStatsAndMeta() {
             try {
-                const activeFilter = 'or=(snap_senior.not.is.null,snap_u23.not.is.null,snap_u21.not.is.null,snap_u18.not.is.null)';
+                const activeFilter = 'or=(snap_senior.not.is.null,snap_u23.not.is.null,snap_u21.not.is.null,snap_u18.not.is.null,ind_matches.gte.10)';
                 const [activeTeams, scannedTeams, indMatches, metaRes, storageStats] = await Promise.all([
                     fetchCount(`mz_teams?select=tid&${activeFilter}&limit=1`),
                     fetchCount(`mz_teams?select=tid&${activeFilter}&last_scanned_at=not.is.null&limit=1`),
