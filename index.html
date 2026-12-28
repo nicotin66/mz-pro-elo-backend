@@ -3423,7 +3423,7 @@
                 const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_tough_national_leagues`, {
                     method: 'POST',
                     headers: { ...HEADERS, 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ p_country: country || null, p_limit: country ? 25 : 100, p_min_rated: 6 })
+                    body: JSON.stringify({ p_country: country || null, p_limit: country ? 25 : 100, p_min_rated: 12 })
                 });
                 if (!res.ok) throw new Error(`Lig kadroları alınamadı (HTTP ${res.status})`);
                 const rows = await res.json();
@@ -3487,7 +3487,7 @@
             const scope = document.getElementById('toughLeaguesScope').value;
             const country = document.getElementById('toughLeaguesCountry').value;
             const limit = country ? 25 : 100;
-            const minTeams = 4;
+            const minTeams = 12;
             const groups = new Map();
 
             // Senior ulusal ligler -> gerçek MZ lig kadroları
@@ -3566,7 +3566,7 @@
                 .slice(0, limit);
 
             if (ranked.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" style="padding:30px;text-align:center;color:#94a3b8;">Bu kriterlerde en az ${minTeams} takımlı lig bulunamadı.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" style="padding:30px;text-align:center;color:#94a3b8;">Bu kriterlerde 12 takımı da hesaplanmış lig bulunamadı.</td></tr>`;
                 return;
             }
 
